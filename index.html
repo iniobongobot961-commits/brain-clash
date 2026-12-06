@@ -91,6 +91,20 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
 .pill{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:#12341f;color:var(--win)}
 .pill.b{background:#3a1420;color:#ff8aa0}
 .pl .go{min-height:44px;padding:0 16px;border-radius:12px;background:var(--fire);color:#1a0a05;font-weight:800}
+.ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
+.cc{background:var(--pan2);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:8px}
+.cc .t{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:14px}
+.cc .t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc .hb{height:10px;background:#2a1018;border-radius:5px;overflow:hidden}
+.cc .hb i{display:block;height:100%;background:linear-gradient(90deg,var(--fire2),var(--fire));transition:width .5s}
+.cc .hb.r i{background:linear-gradient(90deg,#9fd0ff,var(--blue));margin-left:auto}
+.cc .m{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut);font-weight:700}
+.cc button{min-height:40px;border-radius:10px;background:var(--fire);color:#1a0a05;font-weight:800}
+.lb{display:flex;align-items:center;gap:10px;background:linear-gradient(100deg,#3a1210,#211520 45%,#211520 55%,#0f2140);border:1px solid var(--line);border-radius:18px;padding:10px 12px;margin-bottom:8px}
+.lb .av{width:38px;height:38px;font-size:14px}
+.lb .n{flex:1;text-align:center;font-weight:800;font-size:15px;line-height:1.2;overflow:hidden}
+.lb .n i{font-style:normal;font-family:Bungee,sans-serif;color:#ffd27a;display:block;font-size:12px}
+.lb .go{min-height:44px;padding:0 14px;border-radius:12px;background:var(--pan2);border:1px solid var(--line);font-weight:800;color:var(--ink)}
 .empty{text-align:center;padding:24px 16px;border:1px dashed var(--line);border-radius:18px;color:var(--mut)}
 .practice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--pan2);border-radius:18px;padding:14px 16px;margin-top:12px}
 .practice b{display:block}
@@ -104,6 +118,7 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
  <div class="sponsor hide" id="spon"></div>
  <div class="card free"><div><b id="freeT">Free battle ready</b><div class="sm mut" id="freeS">1 free battle every day</div></div><button class="btn ghost" id="shareB" style="min-height:44px">Invite</button></div>
  <button class="practice" id="pracB"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ff9a1f" stroke-width="2" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><circle cx="9" cy="13" r="1.6" fill="#ff9a1f"/><circle cx="15" cy="13" r="1.6" fill="#ff9a1f"/><path d="M12 7V4M9 4h6"/></svg><div><b>Practice vs the Bot</b><span class="sm mut">Free. No points. Warm up your brain.</span></div></button>
+ <div class="sec" id="liveSec" hidden><h3><span><span class="dot" style="background:var(--bad);box-shadow:0 0 0 4px rgba(255,51,85,.18)"></span>Live battles <span id="lvN" class="mut"></span></span><span class="sm mut">Watching is free</span></h3><div id="blist"></div></div>
  <div class="sec"><h3><span><span class="dot"></span>Online now <span id="onN" class="mut"></span></span><span class="sm mut" id="conn"></span></h3><div id="plist"></div></div>
  <div class="sec card sm mut" id="champ" hidden></div>
 </section>
@@ -151,10 +166,22 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
   <li>Every right answer hits your opponent. Faster answers hit harder, and later stages hit harder still.</li>
   <li>Health reaches zero = <b>K.O.</b> Otherwise, most health left after the Final Stage wins.</li>
   <li>Each battle uses 1 game for each player. Your first battle each day is free.</li>
+  <li id="bnRule" hidden></li>
+  <li>Want to learn from the best? Tap <b>Watch</b> on any live battle in the Arena. Watching is free.</li>
  </ul></div></div>
  <div class="sec adm card hide" id="admin">
   <h3 style="margin:0">Admin</h3>
   <div id="aStats" class="sm mut"></div>
+  <h4>Control room <span class="sm mut" id="ctlN"></span></h4>
+  <div class="ctl" id="aCtl"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><h4>Live now</h4><button class="pill" id="aRef">Refresh</button></div>
+  <div id="aLive" class="sm"></div>
+  <h4>Winners</h4>
+  <div class="seg" style="margin:0"><button id="awT" aria-pressed="true">This week</button><button id="awL" aria-pressed="false">Last week</button></div>
+  <div id="aWin" class="sm"></div>
+  <h4>Win bonus</h4>
+  <div class="sm mut">Every winner gets 1 free game after this many wins. Put 0 to turn it off.</div>
+  <div class="row2"><input id="aBn" inputmode="numeric" placeholder="e.g. 3"><button class="btn ghost" id="aBs">Save bonus</button></div>
   <h4>Sponsor & prize</h4>
   <input id="aSpN" placeholder="Sponsor name (e.g. Mama Ekaette Kitchen)">
   <input id="aSpP" placeholder="Prize (e.g. ₦5,000 airtime for this week's No. 1)">
@@ -233,8 +260,10 @@ nav.tabs svg{width:24px;height:24px}
 .opts button.ok{background:#0f3d24;border-color:var(--win);color:#c9ffe0}
 .opts button.no{background:#4a0f1c;border-color:var(--bad)}
 .opts button.op::after{content:" ◆";color:var(--blue)}
+.opts button.mp::before{content:"◆ ";color:var(--fire2)}
+.bwat{font-size:13px;font-weight:800;color:var(--mut)}
 @media(max-width:360px){.opts{grid-template-columns:1fr}.opts button{min-height:54px}}
-.bq{display:flex;justify-content:space-between;padding:10px 16px 0;max-width:640px;margin:0 auto;width:100%}
+.bq{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 0;max-width:640px;margin:0 auto;width:100%}
 .bq button{min-height:44px;color:var(--mut);font-weight:700;font-size:14px}
 .ann{position:absolute;inset:0;display:grid;place-items:center;z-index:8;pointer-events:none}
 .ann b{font-family:Bungee,sans-serif;font-size:clamp(46px,15vw,96px);color:#ffd27a;text-shadow:0 4px 0 #8a1a08,0 0 30px rgba(255,77,31,.6);animation:pop .9s ease-out both;text-align:center;line-height:1}
@@ -264,7 +293,7 @@ nav.tabs svg{width:24px;height:24px}
   <div class="qt" id="qT">Get ready…</div>
   <div class="opts" id="opts"></div>
  </div>
- <div class="bq"><button id="bQuit">Give up</button><button id="bSnd">Sound: on</button></div>
+ <div class="bq"><button id="bQuit">Give up</button><span class="bwat" id="bWat"></span><button id="bSnd">Sound: on</button></div>
  <div class="ann hide" id="ann"><b></b></div>
  <div id="vs" class="hide"><div class="side s1"><div class="av" id="vs0"></div><div><h2 id="vs0n"></h2><div class="rec" id="vs0r"></div></div></div><div class="v">VS</div><div class="side s2"><div class="av" id="vs1"></div><div><h2 id="vs1n"></h2><div class="rec" id="vs1r"></div></div></div></div>
  <div id="endS" class="hide"><div><h2 id="enT">YOU WIN</h2><div class="mut" id="enS"></div><div class="esc" id="enC"></div><div id="enP" style="font-weight:800;color:var(--fire2);min-height:24px"></div><button class="btn" id="enB" style="margin-top:16px">Back to the arena</button></div></div>
@@ -286,7 +315,7 @@ class Battle{
   stage(s){this.s=s;this.emit({t:"stage",s,label:GAME.STAGES[s].label,mult:GAME.STAGES[s].mult});this.T(()=>this.ask(),2300)}
   ask(){
     this.i++;const q=this.qs[this.i];this.cur={i:this.i,t0:Date.now(),a:{}};
-    this.emit({t:"q",i:this.i,n:this.i%GAME.PER+1,of:GAME.PER,s:this.s,q:q.q,o:q.o,ms:GAME.QMS});
+    this.emit({t:"q",i:this.i,n:this.i%GAME.PER+1,of:GAME.PER,s:this.s,q:q.q,o:q.o,ms:GAME.QMS,at:this.cur.t0});
     this.T(()=>this.reveal(),GAME.QMS+250);
   }
   answer(id,i,c){
@@ -449,7 +478,7 @@ async function api(path,body){
  const j=await r.json().catch(()=>({error:"Network problem"}));if(r.status===401&&path!=="/register"){signOut(true)}if(j.error)throw new Error(j.error);return j;
 }
 // Demo world
-const BOTS=["AdaQueen","Chidi_K","Tunde4Real","Uyo_Lion","Ekaette_B","Musa_Brain","Ngozi99","Emeka_Ace","Blessing_O","Kunle_Fast"].map((n,i)=>({id:1000+i,nick:n,wins:5+((i*7)%23),losses:3+((i*5)%11),pts:20+((i*37)%90),s:i%4===3?"battle":"free",bot:1,skill:[.82,.74,.68,.6,.55,.78,.7,.64,.58,.72][i]}));
+const BOTS=["AdaQueen","Chidi_K","Tunde4Real","Uyo_Lion","Ekaette_B","Musa_Brain","Ngozi99","Emeka_Ace","Blessing_O","Kunle_Fast"].map((n,i)=>({id:1000+i,nick:n,wins:5+((i*7)%23),losses:3+((i*5)%11),pts:20+((i*37)%90),s:i===3||i===7?"battle":"free",bot:1,skill:[.82,.74,.68,.6,.55,.78,.7,.64,.58,.72][i]}));
 const demo={me(){const d=store.get("demo_me",null);if(!d)return null;if(d.free_day!==lagosDay())d.free=true;else d.free=false;return d},
  save(d){store.set("demo_me",d)},
  charge(){const d=this.me();if(d.free_day!==lagosDay())d.free_day=lagosDay();else if(d.credits>0)d.credits--;else return false;this.save(d);return true},
@@ -495,10 +524,10 @@ function renderLobbyTop(){
 }
 
 // ---------- lobby ----------
-let lobbyWS=null,online=[],retry=0,pending=null,incoming=null;
+let lobbyWS=null,online=[],battles=[],retry=0,pending=null,incoming=null;
 function connectLobby(){
  if(DEMO){online=BOTS.map(b=>({...b}));renderOnline();$("conn").textContent="";
-  clearInterval(demo.t);demo.t=setInterval(()=>{for(const b of online)if(Math.random()<.15)b.s=b.s==="free"?"battle":"free";if(!$("bt").classList.contains("hide"))return;renderOnline();
+  clearInterval(demo.t);demo.t=setInterval(()=>{if(Math.random()<.3){const f=online.filter(x=>x.s==="free"&&x.bot);if(f.length>3&&Math.random()<.5){f[0].s="battle";f[1].s="battle"}else{const bz=online.filter(x=>x.s==="battle");if(bz.length>2){bz[0].s="free";bz[1].s="free"}}}if(!$("bt").classList.contains("hide"))return;renderOnline();
    if(!incoming&&!pending&&!demo.sent&&Math.random()<.22){demo.sent=1;const b=online.find(x=>x.s==="free");if(b)gotChallenge({cid:"d"+Date.now(),from:b})}},7000);return}
  try{lobbyWS&&lobbyWS.close()}catch(e){}
  const ws=new WebSocket(API.replace(/^http/,"ws")+"/lobby?token="+encodeURIComponent(tok));lobbyWS=ws;$("conn").textContent="connecting…";
@@ -509,7 +538,8 @@ function connectLobby(){
 }
 function lsend(m){if(DEMO)return demoLobby(m);try{lobbyWS.send(JSON.stringify(m))}catch(e){toast("Not connected. Trying again…")}}
 function onLobby(m){
- if(m.t==="online"){online=m.players.filter(p=>p.id!==ME.id);renderOnline()}
+ if(m.t==="online"){online=m.players.filter(p=>p.id!==ME.id);battles=(m.battles||[]).filter(b=>!b.p.some(p=>p.id===ME.id));renderOnline()}
+ if(m.t==="prog"){const i=battles.findIndex(b=>b.id===m.b.id);if(i>=0){battles[i]={...battles[i],...m.b};renderBattles()}}
  if(m.t==="challenged")gotChallenge(m);
  if(m.t==="waiting"){pending=m.cid}
  if(m.t==="declined"||m.t==="error"){closeWait();toast(m.msg)}
@@ -517,7 +547,29 @@ function onLobby(m){
  if(m.t==="need"){closeWait();closeChal();toast(m.msg);openBuy()}
  if(m.t==="match"){closeWait();closeChal();const opp=m.p.find(p=>p.id!==ME.id);startBattle({mode:"real",id:m.id,p:m.p,opp})}
 }
+function renderBattles(){
+ let bl=battles;
+ if(DEMO){const busy=online.filter(p=>p.s==="battle");bl=[];for(let i=0;i+1<busy.length;i+=2){const id="demo"+busy[i].id;const g=demoProg[id]||(demoProg[id]={hp:[100,100],s:0,i:0,w:Math.floor(Math.random()*5)});bl.push({id,p:[busy[i],busy[i+1]],demo:1,...g})}}
+ $("liveSec").hidden=!bl.length;$("lvN").textContent=bl.length?`(${bl.length})`:"";
+ $("blist").innerHTML=bl.map((b,i)=>`<div class="lb"><div class="av" data-bav="${i}-0"></div><div class="n">${esc(b.p[0].nick)}<i>VS</i>${esc(b.p[1].nick)}${b.w?`<span class="sm mut" style="display:block;font-weight:700">👁 ${+b.w} watching</span>`:""}</div><div class="av" data-bav="${i}-1"></div><button class="go" data-w="${i}">Watch</button></div>`).join("");
+ for(const el of $("blist").querySelectorAll("[data-bav]")){const [i,k]=el.dataset.bav.split("-").map(Number);setAv(el,bl[i].p[k])}
+ renderBattles.cur=bl;renderControl()}
+const demoProg={};
+setInterval(()=>{if(!DEMO)return;for(const g of Object.values(demoProg)){g.i++;if(g.i%10===0)g.s=Math.min(2,g.s+1);const k=Math.random()<.5?0:1;g.hp[k]=Math.max(0,g.hp[k]-Math.round(3+Math.random()*7));if(Math.random()<.3)g.w++;if(g.hp[k]===0||g.i>=30){g.hp=[100,100];g.i=0;g.s=0}}
+ if(!$("app").classList.contains("hide"))renderBattles()},2500);
+function renderControl(){
+ if(!ME||!ME.admin||$("v-me").classList.contains("hide"))return;
+ const bl=renderBattles.cur||[];$("ctlN").textContent=bl.length?`· ${bl.length} live`:"";
+ if(!bl.length){$("aCtl").innerHTML=`<p class="mut sm" style="margin:0">No battles running right now.</p>`;return}
+ $("aCtl").innerHTML=bl.map((b,i)=>{const hp=b.hp||[100,100];const st=b.i==null?"Starting…":`${["Stage 1","Stage 2","Final"][b.s||0]} · Q${(b.i%10)+1}/10`;
+  return `<div class="cc"><div class="t"><span style="color:var(--fire2)">${esc(b.p[0].nick)}</span><span style="color:#9fd0ff">${esc(b.p[1].nick)}</span></div>
+  <div class="hb"><i style="width:${+hp[0]}%"></i></div><div class="hb r"><i style="width:${+hp[1]}%"></i></div>
+  <div class="m"><span>${+hp[0]} – ${+hp[1]} HP</span><span>${st}</span><span>👁 ${+b.w||0}</span></div>
+  <button data-cw="${i}">Watch</button></div>`}).join("")}
+$("aCtl").onclick=e=>{const b=e.target.closest("[data-cw]");if(!b)return;const bt=(renderBattles.cur||[])[+b.dataset.cw];if(bt)watchBattle(bt)};
+$("blist").onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;const bt=renderBattles.cur[+b.dataset.w];if(bt)watchBattle(bt)};
 function renderOnline(){
+ renderBattles();
  const list=online;$("onN").textContent=list.length?`(${list.length})`:"";
  if(!list.length){$("plist").innerHTML=`<div class="empty">Nobody else is online right now.<br>Invite friends, or practise with the bot while you wait.</div>`;return}
  $("plist").innerHTML=list.map(p=>`<div class="pl"><div class="av" data-av="${+p.id}"></div><div class="n"><b>${esc(p.nick)}</b><span class="sm mut">${+p.wins||0}W · ${+p.losses||0}L · ${+p.pts||0} pts</span></div>${p.s==="battle"?`<span class="pill b">In battle</span>`:`<button class="go" data-ch="${+p.id}">Fight</button>`}</div>`).join("");
@@ -561,15 +613,28 @@ function loadPaystack(){return window.PaystackPop?Promise.resolve():new Promise(
 // ---------- battle ----------
 let B=null; // current battle state
 function botQs(){const out=[];for(const l of [1,2,3]){const pool=QBANK.filter(q=>q[3]===l).sort(()=>Math.random()-.5).slice(0,GAME.PER);for(const r of pool)out.push(shuffleQ({q:r[0],o:r[1],ans:r[2]}))}return out}
+function watchBattle(bt){
+ const [a,b]=bt.p;
+ B={mode:bt.demo?"botwatch":"watch",spec:true,ranked:true,me:{id:a.id,nick:a.nick,av:a.av},opp:{id:b.id,nick:b.nick,av:b.av},k:0,cur:null,picked:-1,ws:null,eng:null,over:false};
+ openArena();
+ if(bt.demo){const P=[{id:a.id,nick:a.nick},{id:b.id,nick:b.nick}];const sk=[a.skill||.65,b.skill||.65];
+  B.eng=new Battle(P,botQs(),m=>{onB(m);if(m.t==="q"){const q=B.eng.qs[m.i];P.forEach((p,k)=>{const acc=Math.max(.25,sk[k]-m.s*.08);setTimeout(()=>{if(B&&B.eng&&!B.eng.done)B.eng.answer(p.id,m.i,Math.random()<acc?q.ans:(q.ans+1+Math.floor(Math.random()*3))%4)},900+Math.random()*3600*(1.1-sk[k]))})}},()=>{});
+  B.eng.start();onB({t:"watchers",n:1+Math.floor(Math.random()*6)});return}
+ const ws=new WebSocket(API.replace(/^http/,"ws")+"/watch/"+bt.id+"?token="+encodeURIComponent(tok));B.ws=ws;
+ ws.onmessage=e=>onB(JSON.parse(e.data));ws.onclose=()=>{if(B&&B.ws===ws&&!B.over)$("qT").textContent="This battle has ended."};
+}
+function openArena(){
+ $("bt").classList.remove("hide");$("endS").classList.add("hide");$("ann").classList.add("hide");
+ setAv($("b0av"),B.me);setAv($("b1av"),B.opp);$("b0n").textContent=B.me.nick;$("b1n").textContent=B.opp.nick;
+ hp([100,100]);$("qT").textContent=B.spec?"Joining the battle…":B.mode==="real"?"Connecting…":"Get ready…";$("opts").innerHTML="";$("bStage").textContent=B.spec?"WATCHING":B.ranked===false?"PRACTICE":"STAGE 1";
+ $("bSnd").textContent="Sound: "+(SND?"on":"off");$("bQuit").textContent=B.spec?"Leave":"Give up";$("bWat").textContent="";
+}
 function startBattle(o){
  const me={id:ME.id,nick:ME.nick,av:ME.av,img:ME.img};const opp={id:o.opp.id,nick:o.opp.nick,av:o.opp.av};
  B={mode:o.mode,ranked:o.ranked,me,opp,k:0,cur:null,picked:-1,ws:null,eng:null,over:false};
  if(o.mode==="real"){B.k=o.p[0].id===ME.id?0:1}
  if(!DEMO&&lobbyWS)lsend({t:"status",s:"battle"});
- $("bt").classList.remove("hide");$("endS").classList.add("hide");$("ann").classList.add("hide");
- setAv($("b0av"),me);setAv($("b1av"),opp);$("b0n").textContent=me.nick;$("b1n").textContent=opp.nick;
- hp([100,100]);$("qT").textContent=o.mode==="real"?"Connecting…":"Get ready…";$("opts").innerHTML="";$("bStage").textContent=o.ranked===false?"PRACTICE":"STAGE 1";
- $("bSnd").textContent="Sound: "+(SND?"on":"off");$("bQuit").textContent="Give up";
+ openArena();
  if(o.mode==="real"){
   const ws=new WebSocket(API.replace(/^http/,"ws")+"/match/"+o.id+"?token="+encodeURIComponent(tok));B.ws=ws;
   ws.onmessage=e=>onB(JSON.parse(e.data));ws.onclose=()=>{if(B&&B.ws===ws&&!B.over)setTimeout(()=>{if(B&&!B.over)toast("Connection lost. Reconnecting…"),reconnectMatch(o)},1200)};
@@ -591,21 +656,23 @@ function onB(m){
  if(!B)return;
  if(m.t==="wait"){$("qT").textContent=`Waiting for ${B.opp.nick} to join…`}
  if(m.t==="vs"){showVS()}
- if(m.t==="sync"){$("vs").classList.add("hide");hp(m.hp);for(const x of m.log)if(x.t!=="vs")onB(x)}
- if(m.t==="stage"){$("vs").classList.add("hide");$("bStage").textContent=B.ranked===false?"PRACTICE · "+m.label.toUpperCase():m.label.toUpperCase();$("qT").textContent=m.label;$("opts").innerHTML="";
+ if(m.t==="sync"){$("vs").classList.add("hide");B.syncing=true;const last=m.log.slice().reverse().find(x=>x.t==="q"||x.t==="res"||x.t==="stage");
+  for(const x of m.log){if(x.t==="vs")continue;if(x.t==="q"){if(x!==last)continue;x.ms=Math.max(300,x.ms-(m.now-x.at))}if(x.t==="stage"&&x!==last)continue;onB(x)}B.syncing=false;hp(m.hp)}
+ if(m.t==="watchers"){$("bWat").textContent=m.n?`👁 ${m.n} watching`:""}
+ if(m.t==="stage"){$("vs").classList.add("hide");$("bStage").textContent=B.spec?"👁 "+m.label.toUpperCase():B.ranked===false?"PRACTICE · "+m.label.toUpperCase():m.label.toUpperCase();$("qT").textContent=m.label;$("opts").innerHTML="";
   announce(`${esc(m.label.toUpperCase())}<small>${m.s===0?"FIGHT!":"Hits ×"+m.mult}</small>`,2000);sfx.vs()}
  if(m.t==="q"){B.cur=m;B.picked=-1;$("b0l").textContent="";$("b1l").textContent="";
-  $("bStage").textContent=(B.ranked===false?"PRACTICE · ":"")+["STAGE 1","STAGE 2","FINAL"][m.s]+` · ${m.n}/${m.of}`;
-  $("qT").textContent=m.q;$("opts").innerHTML=m.o.map((t,i)=>`<button data-o="${i}">${esc(t)}</button>`).join("");fuse(m.ms)}
- if(m.t==="locked"){const mine=m.k===B.k;$(mine?"b0l":"b1l").textContent=mine?"LOCKED IN":"ANSWERED"}
+  $("bStage").textContent=(B.spec?"👁 ":B.ranked===false?"PRACTICE · ":"")+["STAGE 1","STAGE 2","FINAL"][m.s]+` · ${m.n}/${m.of}`;
+  $("qT").textContent=m.q;$("opts").innerHTML=m.o.map((t,i)=>`<button data-o="${i}"${B.spec?" disabled style='opacity:1'":""}>${esc(t)}</button>`).join("");fuse(m.ms)}
+ if(m.t==="locked"){const mine=m.k===B.k;$(mine?"b0l":"b1l").textContent=mine&&!B.spec?"LOCKED IN":"ANSWERED"}
  if(m.t==="res"){clearInterval(fuseT);const r=m.r[B.k],o=m.r[1-B.k];
-  for(const b of $("opts").children){const i=+b.dataset.o;b.disabled=true;if(i===m.ans)b.classList.add("ok");else if(i===r.c)b.classList.add("no");if(i===o.c&&o.c!==-1)b.classList.add("op")}
-  if(r.ok)sfx.ok();
+  for(const b of $("opts").children){const i=+b.dataset.o;b.disabled=true;if(i===m.ans)b.classList.add("ok");else if(i===r.c&&!B.spec)b.classList.add("no");if(i===o.c&&o.c!==-1)b.classList.add("op");if(B.spec&&i===r.c&&r.c!==-1)b.classList.add("mp")}
+  if(r.ok&&!B.spec&&!B.syncing)sfx.ok();
   if(r.dmg)hitFx(1,r.dmg);if(o.dmg)setTimeout(()=>hitFx(0,o.dmg),r.dmg?250:0);
   hp(m.hp);$("b0l").textContent=r.ok?`+${r.dmg} HIT`:(r.c===-1?"TOO SLOW":"MISSED");$("b1l").textContent=o.ok?`+${o.dmg} HIT`:(o.c===-1?"TOO SLOW":"MISSED")}
  if(m.t==="left"){toast((m.k===B.k?"You":B.opp.nick)+" left the battle")}
  if(m.t==="end")endBattle(m);
- if(m.t==="points"&&B){const p=m.pts[ME.id];if(p!=null)$("enP").textContent=`+${p} points`;}
+ if(m.t==="points"&&B&&!B.spec){const p=m.pts[ME.id];if(p!=null)$("enP").textContent=`+${p} points`+(m.bonus&&m.bonus[ME.id]?" · +1 FREE GAME (win bonus)":"");}
 }
 function hitFx(side,dmg){const f=$(side?"f1":"f0");f.classList.remove("shake");f.offsetWidth;f.classList.add("shake");const d=document.createElement("div");d.className="dmg";d.textContent="-"+dmg;const r=f.getBoundingClientRect();d.style.left=(side?r.right-90:r.left+50)+"px";d.style.top=(r.top+20)+"px";$("bt").appendChild(d);setTimeout(()=>d.remove(),1200);sfx.hit()}
 $("opts").onclick=e=>{const b=e.target.closest("[data-o]");if(!b||!B||!B.cur||B.picked>=0)return;B.picked=+b.dataset.o;b.classList.add("pick");
@@ -613,24 +680,27 @@ $("opts").onclick=e=>{const b=e.target.closest("[data-o]");if(!b||!B||!B.cur||B.
  if(B.ws)try{B.ws.send(JSON.stringify({t:"ans",i:B.cur.i,c:B.picked}))}catch(x){}else if(B.eng)B.eng.answer(ME.id,B.cur.i,B.picked)};
 function showVS(){const v=$("vs");v.classList.remove("hide");for(const el of v.querySelectorAll(".side,.v")){el.style.animation="none";el.offsetWidth;el.style.animation=""}
  setAv($("vs0"),B.me);setAv($("vs1"),B.opp);$("vs0n").textContent=B.me.nick;$("vs1n").textContent=B.opp.nick;
- $("vs0r").textContent=`${ME.wins||0} wins`;$("vs1r").textContent=B.opp.id===999?"Practice bot":`${online.find(x=>x.id===B.opp.id)?.wins??"?"} wins`;sfx.vs();setTimeout(sfx.vs,600)}
+ const wins=id=>id===ME.id?(ME.wins||0):(online.find(x=>x.id===id)?.wins??"?");
+ $("vs0r").textContent=`${wins(B.me.id)} wins`;$("vs1r").textContent=B.opp.id===999?"Practice bot":`${wins(B.opp.id)} wins`;sfx.vs();setTimeout(sfx.vs,600)}
 function endBattle(m){
  if(!B||B.over)return;B.over=true;clearInterval(fuseT);
  const win=m.winner===ME.id,draw=m.winner===null;
  if(m.ko){announce("K.O.",1500);sfx.ko()}
  setTimeout(()=>{
-  $("enT").textContent=draw?"DRAW":win?"YOU WIN":"YOU LOSE";$("enT").style.color=draw?"#ffd27a":win?"var(--win)":"var(--bad)";
-  $("enS").textContent=m.ko?(win?"Knock-out! "+B.opp.nick+" is down.":"You got knocked out."):"After the Final Stage";
+  if(B.spec){const wn=m.winner===B.me.id?B.me.nick:m.winner===B.opp.id?B.opp.nick:null;
+   $("enT").textContent=wn?wn.toUpperCase()+" WINS":"DRAW";$("enT").style.color="#ffd27a";$("enS").textContent=m.ko?"By knock-out!":"After the Final Stage";}
+  else{$("enT").textContent=draw?"DRAW":win?"YOU WIN":"YOU LOSE";$("enT").style.color=draw?"#ffd27a":win?"var(--win)":"var(--bad)";
+  $("enS").textContent=m.ko?(win?"Knock-out! "+B.opp.nick+" is down.":"You got knocked out."):"After the Final Stage";}
   const s=m.stats,mine=s[B.k],th=s[1-B.k];
   $("enC").innerHTML=`<div><span class="sm mut">${esc(B.me.nick)}</span><b>${mine.correct} correct</b><span class="sm mut">${mine.avg?(mine.avg/1000).toFixed(1)+"s average":"–"}</span></div><div><span class="sm mut">${esc(B.opp.nick)}</span><b>${th.correct} correct</b><span class="sm mut">${th.avg?(th.avg/1000).toFixed(1)+"s average":"–"}</span></div>`;
   $("enP").textContent=B.ranked===false?"Practice: no points":"";
-  if(DEMO&&B.ranked){const d=demo.me();const pts=draw?2:win?3+Math.floor(m.hp[B.k]/20):1;d[draw?"draws":win?"wins":"losses"]++;d.pts+=pts;d.hist=[{opp:B.opp.nick,res:draw?"Draw":win?"Won":"Lost",pts,ko:m.ko,t:Date.now()},...(d.hist||[])].slice(0,20);demo.save(d);ME=demo.me();$("enP").textContent=`+${pts} points`}
+  if(DEMO&&B.ranked&&!B.spec){const d=demo.me();const pts=draw?2:win?3+Math.floor(m.hp[B.k]/20):1;d[draw?"draws":win?"wins":"losses"]++;d.pts+=pts;let bn=false;if(win&&(INFO.winbonus||3)>0&&d.wins%(INFO.winbonus||3)===0){d.credits++;bn=true}d.hist=[{opp:B.opp.nick,res:draw?"Draw":win?"Won":"Lost",pts,ko:m.ko,t:Date.now()},...(d.hist||[])].slice(0,20);demo.save(d);ME=demo.me();$("enP").textContent=`+${pts} points`+(bn?" · +1 FREE GAME (win bonus)":"")}
   $("endS").classList.remove("hide");
  },m.ko?1400:300);
 }
 $("enB").onclick=async()=>{closeBattle();if(!DEMO){try{const r=await api("/me");ME=r.me}catch(e){}}renderLobbyTop();renderMe()};
-function closeBattle(){if(B){try{B.ws&&B.ws.close()}catch(e){}if(B.eng){B.eng.done=true;clearTimeout(B.eng.tm)}}B=null;clearInterval(fuseT);$("bt").classList.add("hide");if(!DEMO&&lobbyWS)lsend({t:"status",s:"free"})}
-$("bQuit").onclick=()=>{if(!B)return;if(B.over)return closeBattle();
+function closeBattle(){const sp=B&&B.spec;if(B){try{B.ws&&B.ws.close()}catch(e){}if(B.eng){B.eng.done=true;clearTimeout(B.eng.tm)}}B=null;clearInterval(fuseT);$("bt").classList.add("hide");if(!DEMO&&lobbyWS&&!sp)lsend({t:"status",s:"free"})}
+$("bQuit").onclick=()=>{if(!B)return;if(B.over||B.spec)return closeBattle();
  if(!B.sure){B.sure=1;$("bQuit").textContent="Tap again to give up";setTimeout(()=>{if(B){B.sure=0;$("bQuit").textContent="Give up"}},2500);return}
  $("ann").classList.add("hide");
  if(B.ws)try{B.ws.send('{"t":"quit"}')}catch(e){}else if(B.eng)B.eng.forfeit(ME.id)};
@@ -657,10 +727,35 @@ async function renderMe(){
  if(DEMO)h=(ME.hist||[]).map(x=>[x.opp,x.res+(x.ko?" (K.O.)":""),x.pts]);
  else{try{h=(await api("/history")).rows.map(r=>{const meA=r.a===ME.id;const res=r.winner==null?"Draw":r.winner===ME.id?"Won":"Lost";return[meA?r.nb:r.na,res+(r.ko?" (K.O.)":""),null]})}catch(e){}}
  $("hist").innerHTML=h.length?h.map(x=>`<div class="hi"><span>vs <b>${esc(x[0])}</b></span><span class="mut">${esc(x[1])}${x[2]!=null?" · +"+x[2]:""}</span></div>`).join(""):`<p class="mut">No battles yet. Go to the Arena and pick a fight.</p>`;
+ const wb=INFO.winbonus??3;$("bnRule").hidden=!wb;$("bnRule").innerHTML=`<b>Win bonus:</b> every ${wb} wins earns you 1 free game.`;
  $("admin").classList.toggle("hide",!ME.admin);if(ME.admin)renderAdmin();
 }
+let awLast=false;
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago"};
+function liveHTML(L){
+ const on=L.online||[],bat=on.filter(p=>p.s==="battle");
+ let h=`<p style="margin:4px 0"><b>${on.length}</b> online · <b>${bat.length}</b> in battle · <b>${+L.battlesToday||0}</b> battles today</p>`;
+ h+=on.length?on.map(p=>`<div class="hi"><span><b>${esc(p.nick)}</b> <span class="mut">${+p.wins||0}W ${+p.losses||0}L</span></span>${p.s==="battle"?'<span class="pill b">In battle</span>':'<span class="pill">Online</span>'}</div>`).join(""):`<p class="mut">Nobody online right now.</p>`;
+ h+=`<p style="margin:12px 0 4px"><b>Recent battles</b></p>`;
+ h+=(L.recent||[]).length?L.recent.map(r=>{const w=r.winner==null?"Draw":r.winner===r.a?r.na:r.nb;return `<div class="hi"><span>${esc(r.na)} vs ${esc(r.nb)}</span><span class="mut">${r.winner==null?"Draw":"🏆 "+esc(w)}${r.ko?" (K.O.)":""} · ${ago(r.ended)}</span></div>`}).join(""):`<p class="mut">No battles yet.</p>`;
+ return h}
+function winHTML(W){
+ if(!W.rows.length)return `<p class="mut">No battles ${awLast?"last":"this"} week yet.</p>`;
+ return `<p class="mut" style="margin:6px 0">Week starting ${esc(W.wk)}. Top 3 highlighted.</p>`+W.rows.map((r,i)=>{const pd=(W.paid||[]).includes(r.id);return `<div class="hi" style="${i<3?"background:#2b1b29;border-radius:10px;padding:10px 8px":""}"><span><b>${i+1}. ${esc(r.nick)}</b> · ${esc(r.name)}<br><span class="mut">${esc(r.phone)} · ${+r.pts} pts · ${+r.wins} wins / ${+r.played} played</span></span><span><button class="pill${pd?"":" b"}" data-pd="${+r.id}" data-on="${pd?0:1}">${pd?"Paid ✓":"Mark paid"}</button></span></div>`}).join("")}
+async function loadLive(){if(DEMO){$("aLive").innerHTML=liveHTML({online:online,battlesToday:7,recent:[{a:1000,b:1001,na:"AdaQueen",nb:"Chidi_K",winner:1000,ko:1,ended:Date.now()-240000},{a:1002,b:1005,na:"Tunde4Real",nb:"Musa_Brain",winner:1005,ko:0,ended:Date.now()-900000}]})+`<p class="sm mut">Sample data (demo)</p>`;return}
+ try{$("aLive").innerHTML=liveHTML(await api("/admin/live"))}catch(e){$("aLive").textContent=e.message}}
+let lastWin=null;
+async function loadWinners(){$("awT").setAttribute("aria-pressed",!awLast);$("awL").setAttribute("aria-pressed",awLast);
+ if(DEMO){lastWin={wk:"(demo)",rows:BOTS.slice(0,5).map((b,i)=>({id:b.id,nick:b.nick,name:"Sample Player "+(i+1),phone:"080••••••"+(10+i),pts:b.pts,wins:b.wins,played:b.wins+b.losses})).sort((a,b)=>b.pts-a.pts),paid:[]};$("aWin").innerHTML=winHTML(lastWin)+`<p class="sm mut">Sample data (demo)</p>`;return}
+ try{lastWin=await api("/admin/winners"+(awLast?"?wk=last":""));$("aWin").innerHTML=winHTML(lastWin)}catch(e){$("aWin").textContent=e.message}}
+$("awT").onclick=()=>{awLast=false;loadWinners()};$("awL").onclick=()=>{awLast=true;loadWinners()};$("aRef").onclick=()=>{loadLive();loadWinners()};
+$("aWin").onclick=async e=>{const b=e.target.closest("[data-pd]");if(!b)return;if(DEMO)return toast("Works once the server is connected");
+ try{await api("/admin/paid",{wk:lastWin.wk,pid:+b.dataset.pd,paid:b.dataset.on==="1"});loadWinners()}catch(x){toast(x.message)}};
+$("aBs").onclick=async()=>{const n=+$("aBn").value;if(!(n>=0))return toast("Enter a number");if(DEMO){INFO.winbonus=n;renderMe();return toast("Demo: bonus set")}
+ try{await api("/admin/winbonus",{every:n});INFO=await api("/info");toast(n?`Saved: 1 free game every ${n} wins`:"Win bonus turned off");renderMe()}catch(x){toast(x.message)}};
 async function renderAdmin(){
- if(DEMO){$("aStats").textContent="Demo: admin tools work once the server is connected.";$("aPend").textContent="No requests.";return}
+ $("aBn").value=INFO.winbonus??3;loadLive();loadWinners();renderControl();
+ if(DEMO){$("aStats").textContent="Demo: the admin tools below show sample data until the server is connected.";$("aPend").textContent="No requests.";return}
  try{const s=await api("/admin/stats");$("aStats").innerHTML=`${s.players} players · ${s.matches} battles · ₦${(+s.revenue).toLocaleString()} from ${s.sales} payments · Questions: ${s.questions.map(q=>`L${q.lvl}: ${q.n}`).join(", ")}`;
   $("aSpN").value=s.sponsor.name||"";$("aSpP").value=s.sponsor.prize||"";$("aSpT").value=s.sponsor.note||"";
   const p=await api("/admin/pending");$("aPend").innerHTML=p.rows.length?p.rows.map(r=>`<div class="hi"><span><b>${esc(r.nick)}</b> · ${esc(r.name)} · ${esc(r.phone)}</span><span><button class="pill" data-ap="${esc(r.token)}" data-ok="1">Approve</button> <button class="pill b" data-ap="${esc(r.token)}" data-ok="0">Reject</button></span></div>`).join(""):"No requests.";
