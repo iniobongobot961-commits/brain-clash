@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#140c12">
+<title>Brain Clash</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Archivo:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: arcade announcer — short, loud, hype. IDEA: a fighting-game cabinet: select screen, VS splash, health bars, K.O.
+   PICTURE: the battle itself — two fighters' health bars and the 5-second fuse. COLOUR and TYPE: plum-black arena, fire orange for you,
+   electric blue for the opponent, green for correct; Bungee for announcer words, Archivo for reading. LAYOUT: phone-first, bottom tabs, full-screen battle. */
+:root{color-scheme:dark;--bg:#140c12;--pan:#211520;--pan2:#2b1b29;--line:#3b2636;--ink:#fff4ec;--mut:#c2a8b6;--fire:#ff4d1f;--fire2:#ff9a1f;--blue:#2f8cff;--win:#2ee07f;--bad:#ff3355}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance}
+.dsp{font-family:Bungee,Impact,"Arial Black",sans-serif;font-weight:400;letter-spacing:.01em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--fire2);outline-offset:2px}
+input,textarea{width:100%;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--pan);color:var(--ink);padding:12px 14px;font:inherit;font-size:16px}
+label{display:block;font-weight:700;font-size:14px;margin:0 0 6px;color:var(--mut)}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:14px;background:linear-gradient(180deg,var(--fire2),var(--fire));color:#1a0a05;font-weight:800;font-size:17px}
+.btn.ghost{background:var(--pan2);color:var(--ink)}
+.btn.w{width:100%}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:16px}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.av{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#fff;overflow:hidden;font-size:16px}
+.av img{width:100%;height:100%;object-fit:cover}
+.hide{display:none!important}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:99;max-width:90vw;text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#reg{min-height:100vh;padding:max(28px,env(safe-area-inset-top)) 0 40px;background:radial-gradient(120% 60% at 50% 0%,#4a1420 0%,var(--bg) 70%)}
+#reg .logo{font-size:clamp(46px,14vw,72px);line-height:.95;text-align:center;margin:10px 0 4px;background:linear-gradient(180deg,#ffd27a,var(--fire) 60%,#b3170a);-webkit-background-clip:text;background-clip:text;color:transparent}
+#reg .tag{text-align:center;font-weight:700;color:var(--mut);margin-bottom:22px}
+#reg form{display:grid;gap:14px}
+.ph{display:flex;align-items:center;gap:14px}
+.ph .av{width:64px;height:64px;font-size:22px;background:var(--pan2);border:2px dashed var(--line)}
+.sw{display:grid;grid-template-columns:1fr 1fr;background:var(--pan);border-radius:14px;padding:4px;margin-bottom:16px}
+.sw button{min-height:44px;border-radius:10px;font-weight:700}
+.sw button[aria-pressed=true]{background:var(--pan2);color:var(--fire2)}
+</style>
+<section id="reg" class="hide">
+ <div class="wrap">
+  <h1 class="logo dsp">BRAIN<br>CLASH</h1>
+  <div class="tag">5 seconds. One question. Knock them out.</div>
+  <div class="sw"><button id="rgA" aria-pressed="true">New player</button><button id="rgB" aria-pressed="false">Sign in</button></div>
+  <form id="fReg" class="card">
+   <div class="ph"><div class="av" id="rPrev">+</div><div><label for="rPic" style="margin:0">Photo (optional)</label><input type="file" id="rPic" accept="image/*" style="min-height:0;padding:8px;border:0;background:none"></div></div>
+   <div><label for="rName">Full name</label><input id="rName" required autocomplete="name"></div>
+   <div><label for="rPhone">Phone number</label><input id="rPhone" required inputmode="tel" autocomplete="tel"></div>
+   <div><label for="rNick">Player nickname</label><input id="rNick" required placeholder="e.g. Uyo_Lion" autocapitalize="off"></div>
+   <button class="btn w dsp" type="submit">Enter the arena</button>
+   <div class="sm mut">You get 1 free battle every day. More battles are ₦400 each.</div>
+  </form>
+  <form id="fSign" class="card hide">
+   <div><label for="sPhone">Phone number</label><input id="sPhone" required inputmode="tel"></div>
+   <div><label for="sNick">Your nickname</label><input id="sNick" required autocapitalize="off"></div>
+   <button class="btn w" type="submit">Sign in</button>
+   <div class="sm mut">For your safety, signing in on a new phone is approved by the game admin.</div>
+  </form>
+  <div id="pend" class="card hide" style="text-align:center"><h3>Waiting for approval</h3><p class="mut">The admin will approve this phone soon. Keep this page open, it updates by itself.</p><button class="btn ghost" id="pendX">Cancel</button></div>
+ </div>
+</section>
+
+<style>
+header.top{padding:max(14px,env(safe-area-inset-top)) 0 4px;position:sticky;top:0;background:var(--bg);z-index:10}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowrap}
+.bal{display:flex;align-items:center;gap:8px;background:var(--pan);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 14px;font-weight:800;white-space:nowrap}
+.bal button{background:var(--fire);color:#1a0a05;border-radius:999px;min-height:34px;padding:0 12px;font-weight:800}
+.demo{background:#3a2a10;color:#ffd27a;font-size:13px;font-weight:700;text-align:center;padding:6px 12px}
+.view{padding-top:8px}
+.sponsor{background:linear-gradient(110deg,#3d1206,#5a1d0a);border:1px solid #7a2c12;border-radius:20px;padding:14px 16px;margin-top:8px}
+.sponsor b{color:var(--fire2)}
+.free{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.sec{margin-top:22px}
+.sec h3{font-size:20px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pl{display:flex;align-items:center;gap:12px;background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:10px 10px 10px 12px;margin-bottom:8px}
+.pl .n{flex:1}
+.pl .n b{display:block;font-size:17px}
+.pill{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:#12341f;color:var(--win)}
+.pill.b{background:#3a1420;color:#ff8aa0}
+.pl .go{min-height:44px;padding:0 16px;border-radius:12px;background:var(--fire);color:#1a0a05;font-weight:800}
+.empty{text-align:center;padding:24px 16px;border:1px dashed var(--line);border-radius:18px;color:var(--mut)}
+.practice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--pan2);border-radius:18px;padding:14px 16px;margin-top:12px}
+.practice b{display:block}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--win);display:inline-block;margin-right:6px;box-shadow:0 0 0 4px rgba(46,224,127,.18)}
+</style>
+<div id="app" class="hide">
+<div class="demo hide" id="demoBar">Demo mode: the other players are bots, and payments are pretend</div>
+<header class="top"><div class="wrap"><div class="brand dsp">BRAIN CLASH</div><div class="bal" aria-label="Your games"><span id="balT">0 games</span><button id="buyB">+ Buy</button></div></div></header>
+<main>
+<section class="view wrap" id="v-lobby">
+ <div class="sponsor hide" id="spon"></div>
+ <div class="card free"><div><b id="freeT">Free battle ready</b><div class="sm mut" id="freeS">1 free battle every day</div></div><button class="btn ghost" id="shareB" style="min-height:44px">Invite</button></div>
+ <button class="practice" id="pracB"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ff9a1f" stroke-width="2" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><circle cx="9" cy="13" r="1.6" fill="#ff9a1f"/><circle cx="15" cy="13" r="1.6" fill="#ff9a1f"/><path d="M12 7V4M9 4h6"/></svg><div><b>Practice vs the Bot</b><span class="sm mut">Free. No points. Warm up your brain.</span></div></button>
+ <div class="sec"><h3><span><span class="dot"></span>Online now <span id="onN" class="mut"></span></span><span class="sm mut" id="conn"></span></h3><div id="plist"></div></div>
+ <div class="sec card sm mut" id="champ" hidden></div>
+</section>
+
+<style>
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--pan);border-radius:14px;padding:4px;margin:6px 0 14px}
+.seg button{min-height:44px;border-radius:10px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--pan2);color:var(--fire2)}
+.rk{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.rk .num{width:30px;text-align:center;font-family:Bungee,sans-serif;color:var(--mut)}
+.rk.t1 .num{color:#ffd27a}.rk.t2 .num{color:#d9dde6}.rk.t3 .num{color:#e3955a}
+.rk .n{flex:1;font-weight:700}
+.rk .p{font-weight:800;color:var(--fire2);white-space:nowrap}
+</style>
+<section class="view wrap hide" id="v-ranks">
+ <h1 class="dsp" style="font-size:30px;margin-top:6px">Leaderboard</h1>
+ <div class="seg"><button id="rkW" aria-pressed="true">This week</button><button id="rkA" aria-pressed="false">All time</button></div>
+ <div id="prizeT" class="sponsor hide" style="margin:0 0 12px"></div>
+ <div id="rlist"></div>
+ <div class="card sm mut" style="margin-top:16px">Points: win = 3 + bonus for health left (up to 5). Draw = 2. Loss = 1 for showing up. The weekly board resets every Monday.</div>
+</section>
+
+<style>
+.prof{display:flex;align-items:center;gap:14px}
+.prof .av{width:72px;height:72px;font-size:26px}
+.st3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.st3 div{background:var(--pan2);border-radius:14px;padding:10px 4px;text-align:center}
+.st3 b{display:block;font-size:22px;font-family:Bungee,sans-serif;color:var(--fire2)}
+.st3 span{font-size:12px;color:var(--mut)}
+.hi{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.adm{display:grid;gap:12px}
+.adm h4{margin:4px 0 0;font-size:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rules li{margin:6px 0}
+</style>
+<section class="view wrap hide" id="v-me">
+ <div class="card" style="margin-top:8px">
+  <div class="prof"><label class="av" id="meAv" style="cursor:pointer;margin:0" title="Change photo"></label><div><h2 id="meNick" style="font-size:24px"></h2><div class="mut" id="meName"></div><button class="sm" id="meNewPic" style="color:var(--fire2);font-weight:700;min-height:32px;padding:0">Change photo</button><input type="file" id="mePic" accept="image/*" class="hide"></div></div>
+  <div class="st3"><div><b id="mW">0</b><span>wins</span></div><div><b id="mL">0</b><span>losses</span></div><div><b id="mD">0</b><span>draws</span></div><div><b id="mP">0</b><span>points</span></div></div>
+ </div>
+ <div class="sec"><h3>Recent battles</h3><div id="hist" class="card" style="padding:4px 16px"></div></div>
+ <div class="sec"><h3>How to play</h3><div class="card"><ul class="rules" style="margin:0;padding-left:20px">
+  <li>Pick an online player and challenge them. If they accept, the battle starts.</li>
+  <li>3 stages of 10 questions. You have <b>5 seconds</b> for each one.</li>
+  <li>Every right answer hits your opponent. Faster answers hit harder, and later stages hit harder still.</li>
+  <li>Health reaches zero = <b>K.O.</b> Otherwise, most health left after the Final Stage wins.</li>
+  <li>Each battle uses 1 game for each player. Your first battle each day is free.</li>
+ </ul></div></div>
+ <div class="sec adm card hide" id="admin">
+  <h3 style="margin:0">Admin</h3>
+  <div id="aStats" class="sm mut"></div>
+  <h4>Sponsor & prize</h4>
+  <input id="aSpN" placeholder="Sponsor name (e.g. Mama Ekaette Kitchen)">
+  <input id="aSpP" placeholder="Prize (e.g. ₦5,000 airtime for this week's No. 1)">
+  <input id="aSpT" placeholder="Note (e.g. Winner announced Monday 10am)">
+  <button class="btn ghost" id="aSpS">Save sponsor</button>
+  <h4>Add questions</h4>
+  <div class="sm mut">One per line: question | option 1 | option 2 | option 3 | option 4 | right option (1–4) | level (1 easy, 2 medium, 3 hard)</div>
+  <textarea id="aQ" rows="5" placeholder="Who wrote Things Fall Apart? | Achebe | Soyinka | Adichie | Ekwensi | 1 | 2"></textarea>
+  <button class="btn ghost" id="aQS">Add questions</button>
+  <h4>Sign-in requests</h4><div id="aPend" class="sm"></div>
+  <h4>Give free games</h4>
+  <div class="row2"><input id="aGw" placeholder="Phone or nickname"><input id="aGn" inputmode="numeric" placeholder="How many"></div>
+  <button class="btn ghost" id="aGs">Give games</button>
+ </div>
+ <button class="btn ghost w" id="outB" style="margin-top:20px">Sign out</button>
+</section>
+</main>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0f090d;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{min-height:62px;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut);padding:8px 0;gap:2px}
+nav.tabs button[aria-current=page]{color:var(--fire2)}
+nav.tabs svg{width:24px;height:24px}
+</style>
+<nav class="tabs" aria-label="Main">
+ <button data-go="lobby" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>Arena</button>
+ <button data-go="ranks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>Leaderboard</button>
+ <button data-go="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</button>
+</nav>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:40;background:rgba(8,4,7,.78);display:grid;place-items:center;padding:20px}
+.ov .box{background:var(--pan);border:1px solid var(--line);border-radius:24px;padding:22px;width:min(100%,420px);text-align:center}
+.ov .box .av{width:84px;height:84px;font-size:30px;margin:0 auto 10px}
+.ov h2{font-size:26px}
+.ov .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.cd{height:6px;background:var(--pan2);border-radius:6px;overflow:hidden;margin-top:14px}
+.cd i{display:block;height:100%;background:var(--fire);width:100%;transition:width 1s linear}
+.packs{display:grid;gap:10px;margin-top:14px;text-align:left}
+.pk{display:flex;justify-content:space-between;align-items:center;background:var(--pan2);border:2px solid transparent;border-radius:16px;padding:14px 16px;font-weight:800;width:100%}
+.pk span{color:var(--fire2);font-family:Bungee,sans-serif;white-space:nowrap}
+</style>
+<div class="ov hide" id="chal" role="dialog" aria-modal="true" aria-labelledby="chT"><div class="box"><div class="av" id="chAv"></div><h2 id="chT" class="dsp">Challenge!</h2><p id="chP" class="mut"></p><div class="cd"><i id="chCd"></i></div><div class="acts"><button class="btn ghost" id="chNo">Decline</button><button class="btn" id="chYes">Accept</button></div></div></div>
+<div class="ov hide" id="wait" role="dialog" aria-modal="true" aria-labelledby="wtT"><div class="box"><div class="av" id="wtAv"></div><h2 id="wtT">Waiting…</h2><p id="wtP" class="mut"></p><div class="cd"><i id="wtCd"></i></div><button class="btn ghost w" id="wtX" style="margin-top:16px">Cancel</button></div></div>
+<div class="ov hide" id="buy" role="dialog" aria-modal="true" aria-labelledby="byT"><div class="box"><h2 id="byT" class="dsp">Get games</h2><p class="mut sm" style="margin:6px 0 0">Your free daily battle is always there. Buy extra games to keep battling.</p><div class="packs" id="packs"></div><input id="byE" type="email" placeholder="Email for receipt (optional)" style="margin-top:12px"><button class="btn ghost w" id="byX" style="margin-top:12px">Close</button></div></div>
+
+<style>
+#bt{position:fixed;inset:0;z-index:60;background:radial-gradient(130% 70% at 50% 110%,#3a0f12 0%,#140c12 60%);display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 0 max(14px,env(safe-area-inset-bottom));overflow:hidden}
+.fz{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:4px 12px}
+.ft{display:flex;align-items:center;gap:8px}
+.ft.r{flex-direction:row-reverse;text-align:right}
+.ft .av{width:42px;height:42px;font-size:15px;border:2px solid var(--fire2)}
+.ft.r .av{border-color:var(--blue)}
+.ft .nm{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ft .lk{font-size:11px;font-weight:800;color:var(--win);height:14px}
+.hpw{padding:2px 12px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hp{height:18px;background:#2a1018;border:2px solid #000;border-radius:6px;overflow:hidden;position:relative;box-shadow:inset 0 2px 0 rgba(255,255,255,.06)}
+.hp i{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(180deg,#ffd27a,var(--fire2) 45%,var(--fire));transition:width .45s ease}
+.hp.r i{left:auto;right:0;background:linear-gradient(180deg,#9fd0ff,var(--blue) 45%,#1660c9)}
+.hp b{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000}
+.mid{text-align:center;font-family:Bungee,sans-serif;font-size:13px;color:var(--mut);white-space:nowrap}
+.dmg{position:absolute;font-family:Bungee,sans-serif;font-size:34px;color:#ff3355;text-shadow:0 2px 0 #000;animation:dmg 1.1s ease-out forwards;pointer-events:none;z-index:5}
+@keyframes dmg{from{transform:translateY(0) scale(.6);opacity:0}20%{transform:translateY(-6px) scale(1.15);opacity:1}to{transform:translateY(-46px) scale(1);opacity:0}}
+.shake{animation:shk .35s}
+@keyframes shk{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.arena{flex:1;display:flex;flex-direction:column;justify-content:center;padding:6px 16px;max-width:640px;width:100%;margin:0 auto;min-height:0}
+.fuse{position:relative;width:96px;height:96px;margin:0 auto 10px}
+.fuse svg{width:100%;height:100%;transform:rotate(-90deg)}
+.fuse b{position:absolute;inset:0;display:grid;place-items:center;font-family:Bungee,sans-serif;font-size:40px}
+.fuse.hot b{color:var(--bad)}
+.qt{font-size:clamp(20px,5.4vw,26px);font-weight:800;text-align:center;min-height:3.2em;display:grid;place-items:center;line-height:1.25}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.opts button{min-height:68px;border-radius:16px;background:var(--pan2);border:2px solid var(--line);font-weight:700;font-size:16px;padding:8px 10px;line-height:1.2}
+.opts button.pick{border-color:var(--fire2);background:#3a1d12}
+.opts button.ok{background:#0f3d24;border-color:var(--win);color:#c9ffe0}
+.opts button.no{background:#4a0f1c;border-color:var(--bad)}
+.opts button.op::after{content:" ◆";color:var(--blue)}
+@media(max-width:360px){.opts{grid-template-columns:1fr}.opts button{min-height:54px}}
+.bq{display:flex;justify-content:space-between;padding:10px 16px 0;max-width:640px;margin:0 auto;width:100%}
+.bq button{min-height:44px;color:var(--mut);font-weight:700;font-size:14px}
+.ann{position:absolute;inset:0;display:grid;place-items:center;z-index:8;pointer-events:none}
+.ann b{font-family:Bungee,sans-serif;font-size:clamp(46px,15vw,96px);color:#ffd27a;text-shadow:0 4px 0 #8a1a08,0 0 30px rgba(255,77,31,.6);animation:pop .9s ease-out both;text-align:center;line-height:1}
+.ann b small{display:block;font-size:.34em;color:#fff;text-shadow:0 2px 0 #000}
+@keyframes pop{from{transform:scale(2.2);opacity:0}40%{transform:scale(.95);opacity:1}to{transform:scale(1)}}
+#vs{position:absolute;inset:0;z-index:9;display:grid;grid-template-rows:1fr auto 1fr;background:#000;overflow:hidden}
+#vs .side{display:flex;align-items:center;gap:16px;padding:0 24px}
+#vs .s1{background:linear-gradient(100deg,#8a1a08,#ff4d1f);clip-path:polygon(0 0,100% 0,100% 78%,0 100%);animation:inL .5s ease-out both}
+#vs .s2{background:linear-gradient(280deg,#0d3d8a,#2f8cff);clip-path:polygon(0 22%,100% 0,100% 100%,0 100%);flex-direction:row-reverse;text-align:right;animation:inR .5s .15s ease-out both}
+#vs .av{width:clamp(90px,26vw,140px);height:clamp(90px,26vw,140px);font-size:clamp(34px,9vw,52px);border:4px solid #fff;box-shadow:0 8px 0 rgba(0,0,0,.35)}
+#vs h2{font-family:Bungee,sans-serif;font-size:clamp(24px,7vw,40px);color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.4);overflow-wrap:anywhere}
+#vs .rec{font-weight:700;color:rgba(255,255,255,.85)}
+#vs .v{display:grid;place-items:center;font-family:Bungee,sans-serif;font-size:clamp(70px,24vw,130px);color:#ffd27a;text-shadow:0 6px 0 #8a1a08;animation:pop .7s .55s ease-out both;margin:-40px 0;z-index:2;position:relative}
+@keyframes inL{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes inR{from{transform:translateX(100%)}to{transform:none}}
+#endS{position:absolute;inset:0;z-index:10;background:rgba(10,5,8,.94);display:grid;place-items:center;padding:20px;text-align:center}
+#endS h2{font-family:Bungee,sans-serif;font-size:clamp(44px,13vw,78px)}
+.esc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px auto;max-width:420px}
+.esc div{background:var(--pan);border-radius:16px;padding:14px 10px}
+.esc b{display:block;font-size:17px}
+</style>
+<div id="bt" class="hide" role="dialog" aria-label="Battle">
+ <div class="fz"><div class="ft" id="f0"><div class="av" id="b0av"></div><div><div class="nm" id="b0n">You</div><div class="lk" id="b0l"></div></div></div><div class="mid" id="bStage">STAGE 1</div><div class="ft r" id="f1"><div class="av" id="b1av"></div><div><div class="nm" id="b1n">Opponent</div><div class="lk" id="b1l"></div></div></div></div>
+ <div class="hpw"><div class="hp" id="hp0"><i style="width:100%"></i><b>100</b></div><div class="hp r" id="hp1"><i style="width:100%"></i><b>100</b></div></div>
+ <div class="arena" id="arena">
+  <div class="fuse" id="fuse"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#3b2636" stroke-width="9"/><circle id="fuseC" cx="50" cy="50" r="44" fill="none" stroke="#ff9a1f" stroke-width="9" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="fuseN">5</b></div>
+  <div class="qt" id="qT">Get ready…</div>
+  <div class="opts" id="opts"></div>
+ </div>
+ <div class="bq"><button id="bQuit">Give up</button><button id="bSnd">Sound: on</button></div>
+ <div class="ann hide" id="ann"><b></b></div>
+ <div id="vs" class="hide"><div class="side s1"><div class="av" id="vs0"></div><div><h2 id="vs0n"></h2><div class="rec" id="vs0r"></div></div></div><div class="v">VS</div><div class="side s2"><div class="av" id="vs1"></div><div><h2 id="vs1n"></h2><div class="rec" id="vs1r"></div></div></div></div>
+ <div id="endS" class="hide"><div><h2 id="enT">YOU WIN</h2><div class="mut" id="enS"></div><div class="esc" id="enC"></div><div id="enP" style="font-weight:800;color:var(--fire2);min-height:24px"></div><button class="btn" id="enB" style="margin-top:16px">Back to the arena</button></div></div>
+</div>
+
+<script>
+// Brain Clash battle engine — the same rules run on the server (real matches) and in the app (demo + practice)
+const GAME={HP:100,PER:10,QMS:5000,REVEAL:1900,STAGES:[{label:"Stage 1",lvl:1,mult:1},{label:"Stage 2",lvl:2,mult:1.25},{label:"Final Stage",lvl:3,mult:1.5}]};
+function hitPower(ms,mult){return Math.round((3+5*Math.max(0,1-ms/GAME.QMS))*mult)}
+function shuffleQ(row){ // row: {q,o:[4],ans} -> options shuffled
+  const idx=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  return {q:row.q,o:idx.map(k=>row.o[k]),ans:idx.indexOf(row.ans)};
+}
+class Battle{
+  // players: [{id,nick}, {id,nick}]  qs: 30 questions {q,o,ans} (10 per stage)  emit(msg) sends to both  onEnd(result)
+  constructor(players,qs,emit,onEnd){this.p=players;this.qs=qs;this.emit=emit;this.onEnd=onEnd;this.hp=[GAME.HP,GAME.HP];this.i=-1;this.cur=null;this.st=[{c:0,ms:0,n:0},{c:0,ms:0,n:0}];this.done=false;this.tm=null}
+  T(f,ms){clearTimeout(this.tm);this.tm=setTimeout(f,ms)}
+  start(){this.emit({t:"vs",p:this.p});this.T(()=>this.stage(0),4300)}
+  stage(s){this.s=s;this.emit({t:"stage",s,label:GAME.STAGES[s].label,mult:GAME.STAGES[s].mult});this.T(()=>this.ask(),2300)}
+  ask(){
+    this.i++;const q=this.qs[this.i];this.cur={i:this.i,t0:Date.now(),a:{}};
+    this.emit({t:"q",i:this.i,n:this.i%GAME.PER+1,of:GAME.PER,s:this.s,q:q.q,o:q.o,ms:GAME.QMS});
+    this.T(()=>this.reveal(),GAME.QMS+250);
+  }
+  answer(id,i,c){
+    const k=this.p[0].id===id?0:this.p[1].id===id?1:-1;const cur=this.cur;
+    if(k<0||!cur||cur.i!==i||cur.a[k]||this.done)return;
+    const ms=Date.now()-cur.t0;if(ms>GAME.QMS+400)return;
+    cur.a[k]={c:+c,ms:Math.min(ms,GAME.QMS)};
+    this.emit({t:"locked",k});
+    if(cur.a[0]&&cur.a[1])this.T(()=>this.reveal(),150);
+  }
+  reveal(){
+    const cur=this.cur;if(!cur||cur.done)return;cur.done=true;
+    const q=this.qs[cur.i],mult=GAME.STAGES[this.s].mult,r=[];
+    for(const k of [0,1]){const a=cur.a[k];const ok=!!a&&a.c===q.ans;const dmg=ok?hitPower(a.ms,mult):0;r.push({c:a?a.c:-1,ok,ms:a?a.ms:null,dmg});
+      this.st[k].n++;if(ok){this.st[k].c++;this.st[k].ms+=a.ms}}
+    this.hp[1]=Math.max(0,this.hp[1]-r[0].dmg);this.hp[0]=Math.max(0,this.hp[0]-r[1].dmg);
+    this.emit({t:"res",i:cur.i,ans:q.ans,r,hp:this.hp.slice()});
+    if(this.hp[0]<=0||this.hp[1]<=0)return this.T(()=>this.end(true),1600);
+    const nx=cur.i+1;
+    if(nx>=this.qs.length)return this.T(()=>this.end(false),GAME.REVEAL);
+    if(nx%GAME.PER===0)return this.T(()=>this.stage(nx/GAME.PER),GAME.REVEAL);
+    this.T(()=>this.ask(),GAME.REVEAL);
+  }
+  end(ko){
+    if(this.done)return;this.done=true;clearTimeout(this.tm);
+    const [a,b]=this.hp;let w=a>b?0:b>a?1:-1;
+    if(w<0){const sa=this.st[0],sb=this.st[1];if(sa.c!==sb.c)w=sa.c>sb.c?0:1;else if(sa.ms!==sb.ms)w=sa.ms<sb.ms?0:1}
+    const stats=this.st.map(s=>({correct:s.c,asked:s.n,avg:s.c?Math.round(s.ms/s.c):0}));
+    const res={t:"end",winner:w<0?null:this.p[w].id,ko,hp:this.hp.slice(),stats};
+    this.emit(res);this.onEnd&&this.onEnd(res);
+  }
+  forfeit(id){if(this.done)return;const k=this.p[0].id===id?0:1;this.hp[k]=0;this.emit({t:"left",k});this.end(true)}
+}
+
+// Brain Clash starter question bank: [question, [4 options], correctIndex, level(1 easy,2 medium,3 hard), category]
+const QBANK=[
+["What is the capital of Nigeria?",["Lagos","Abuja","Kano","Ibadan"],1,1,"Nigeria"],
+["In which year did Nigeria gain independence?",["1960","1963","1957","1970"],0,1,"Nigeria"],
+["What are the colours of the Nigerian flag?",["Green and white","Red and white","Green and yellow","Blue and white"],0,1,"Nigeria"],
+["How many states are in Nigeria?",["30","34","36","37"],2,1,"Nigeria"],
+["What is Nigeria's currency?",["Cedi","Naira","Rand","Shilling"],1,1,"Nigeria"],
+["Which is the largest planet in our solar system?",["Earth","Saturn","Jupiter","Mars"],2,1,"Science"],
+["How many days are in a leap year?",["365","366","364","360"],1,1,"General"],
+["What is the first book of the Bible?",["Exodus","Genesis","Matthew","Psalms"],1,1,"Bible"],
+["Who built the ark?",["Moses","Noah","Abraham","David"],1,1,"Bible"],
+["What is H2O?",["Salt","Water","Oxygen","Sugar"],1,1,"Science"],
+["What is the nickname of Nigeria's men's national football team?",["Black Stars","Super Eagles","Indomitable Lions","Bafana Bafana"],1,1,"Sports"],
+["What is 7 × 8?",["54","56","63","48"],1,1,"Maths"],
+["Which planet is called the Red Planet?",["Venus","Jupiter","Mars","Mercury"],2,1,"Science"],
+["How many continents are there?",["5","6","7","8"],2,1,"General"],
+["What is the capital of Ghana?",["Kumasi","Accra","Lomé","Tamale"],1,1,"Africa"],
+["Garri is made from which crop?",["Yam","Cassava","Maize","Rice"],1,1,"Nigeria"],
+["What is the capital of Akwa Ibom State?",["Calabar","Eket","Uyo","Ikot Ekpene"],2,1,"Nigeria"],
+["What is the capital of Lagos State?",["Ikeja","Lagos Island","Epe","Badagry"],0,1,"Nigeria"],
+["How many sides does a hexagon have?",["5","6","7","8"],1,1,"Maths"],
+["Who was swallowed by a big fish?",["Jonathan","Joel","Jonah","Job"],2,1,"Bible"],
+["Which is the largest ocean?",["Atlantic","Indian","Arctic","Pacific"],3,1,"General"],
+["Which is the fastest land animal?",["Lion","Cheetah","Horse","Leopard"],1,1,"Science"],
+["Which organ pumps blood around the body?",["Liver","Lungs","Heart","Kidney"],2,1,"Science"],
+["At what temperature does water freeze?",["0°C","10°C","100°C","-10°C"],0,1,"Science"],
+["What is the square root of 81?",["8","9","7","11"],1,1,"Maths"],
+["Rivers Niger and Benue meet at which town?",["Onitsha","Makurdi","Lokoja","Jebba"],2,1,"Nigeria"],
+["Nollywood is Nigeria's ___ industry.",["Music","Film","Oil","Fashion"],1,1,"Nigeria"],
+["Who killed Goliath?",["Saul","Samson","David","Jonathan"],2,1,"Bible"],
+["How many players does a football team have on the pitch?",["9","10","11","12"],2,1,"Sports"],
+["Which animal is called the king of the jungle?",["Elephant","Lion","Tiger","Gorilla"],1,1,"General"],
+
+["Who was Nigeria's first President?",["Tafawa Balewa","Nnamdi Azikiwe","Obafemi Awolowo","Yakubu Gowon"],1,2,"Nigeria"],
+["Who was Nigeria's first Prime Minister?",["Tafawa Balewa","Ahmadu Bello","Nnamdi Azikiwe","Herbert Macaulay"],0,2,"Nigeria"],
+["In which year did Nigeria become a republic?",["1960","1963","1966","1970"],1,2,"Nigeria"],
+["In which year did Abuja officially become Nigeria's capital?",["1976","1987","1991","1999"],2,2,"Nigeria"],
+["What is the chemical symbol for gold?",["Ag","Au","Go","Gd"],1,2,"Science"],
+["Which is the longest river in Africa?",["Niger","Congo","Nile","Zambezi"],2,2,"Africa"],
+["In which year did Wole Soyinka win the Nobel Prize in Literature?",["1976","1986","1990","2001"],1,2,"Nigeria"],
+["Who wrote 'Things Fall Apart'?",["Wole Soyinka","Chinua Achebe","Chimamanda Adichie","Cyprian Ekwensi"],1,2,"Nigeria"],
+["Which is the largest country in Africa by land area?",["Nigeria","DR Congo","Sudan","Algeria"],3,2,"Africa"],
+["In which year did Nigeria win Olympic football gold?",["1992","1996","2000","2008"],1,2,"Sports"],
+["How many books are in the Protestant Bible?",["39","66","72","73"],1,2,"Bible"],
+["'Jesus wept' is found in which book?",["Matthew","Mark","Luke","John"],3,2,"Bible"],
+["What is the hardest natural substance?",["Iron","Gold","Diamond","Granite"],2,2,"Science"],
+["Which part of the cell is called its powerhouse?",["Nucleus","Mitochondria","Ribosome","Cell wall"],1,2,"Science"],
+["What is the smallest prime number?",["0","1","2","3"],2,2,"Maths"],
+["Which Nigerian state is called the 'Centre of Excellence'?",["Abuja","Lagos","Oyo","Rivers"],1,2,"Nigeria"],
+["In which year was Akwa Ibom State created?",["1976","1987","1991","1996"],1,2,"Nigeria"],
+["What is the capital of Kenya?",["Mombasa","Kampala","Nairobi","Dodoma"],2,2,"Africa"],
+["How many bones are in the adult human body?",["196","206","216","306"],1,2,"Science"],
+["Which gas do plants take in to make food?",["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"],2,2,"Science"],
+["What is 15% of 200?",["15","20","30","45"],2,2,"Maths"],
+["Who was the first person to walk on the moon?",["Yuri Gagarin","Neil Armstrong","Buzz Aldrin","John Glenn"],1,2,"General"],
+["Which country hosted the 2010 FIFA World Cup?",["Brazil","Germany","South Africa","Nigeria"],2,2,"Sports"],
+["Who was the first king of Israel?",["David","Saul","Solomon","Samuel"],1,2,"Bible"],
+["Who was the mother of John the Baptist?",["Mary","Elizabeth","Anna","Martha"],1,2,"Bible"],
+["Which is Nigeria's most populous city?",["Kano","Ibadan","Lagos","Abuja"],2,2,"Nigeria"],
+["Kainji Dam is built on which river?",["Benue","Niger","Kaduna","Ogun"],1,2,"Nigeria"],
+["What is the currency of Ghana?",["Naira","Cedi","Dalasi","Leone"],1,2,"Africa"],
+["What is 12 × 12?",["124","132","144","148"],2,2,"Maths"],
+["Which disciple denied Jesus three times?",["John","Judas","Peter","Thomas"],2,2,"Bible"],
+
+["Who carried out the 1914 amalgamation of Nigeria?",["Lord Lugard","Mungo Park","Hugh Clifford","John Macpherson"],0,3,"Nigeria"],
+["In which year did the Nigerian Civil War end?",["1967","1968","1970","1975"],2,3,"Nigeria"],
+["Who was Nigeria's first military Head of State?",["Yakubu Gowon","Aguiyi-Ironsi","Murtala Mohammed","Olusegun Obasanjo"],1,3,"Nigeria"],
+["Who suggested the name 'Nigeria'?",["Flora Shaw","Lord Lugard","Mary Slessor","Herbert Macaulay"],0,3,"Nigeria"],
+["What is the chemical symbol for potassium?",["P","Po","K","Pt"],2,3,"Science"],
+["Which is the smallest country in the world?",["Monaco","Vatican City","San Marino","Malta"],1,3,"General"],
+["Which is the highest mountain in Africa?",["Mount Kenya","Mount Cameroon","Kilimanjaro","Ras Dashen"],2,3,"Africa"],
+["Who discovered penicillin?",["Louis Pasteur","Alexander Fleming","Marie Curie","Edward Jenner"],1,3,"Science"],
+["In which year did Nigeria host the FIFA U-17 World Cup?",["1999","2005","2009","2013"],2,3,"Sports"],
+["In which book are the Ten Commandments first listed?",["Genesis","Exodus","Leviticus","Numbers"],1,3,"Bible"],
+["For how many years did the Israelites wander in the wilderness?",["7","12","40","70"],2,3,"Bible"],
+["Which book of the Bible has the most chapters?",["Isaiah","Genesis","Psalms","Jeremiah"],2,3,"Bible"],
+["Who led Israel after Moses died?",["Aaron","Joshua","Caleb","Gideon"],1,3,"Bible"],
+["What is the value of π to two decimal places?",["3.12","3.14","3.16","3.41"],1,3,"Maths"],
+["What is 5 written in binary?",["100","101","110","111"],1,3,"Maths"],
+["Which is the largest hot desert in the world?",["Kalahari","Gobi","Sahara","Arabian"],2,3,"General"],
+["Which element has atomic number 1?",["Helium","Oxygen","Hydrogen","Carbon"],2,3,"Science"],
+["Who painted the Mona Lisa?",["Michelangelo","Leonardo da Vinci","Raphael","Picasso"],1,3,"General"],
+["What is the capital of Australia?",["Sydney","Melbourne","Canberra","Perth"],2,3,"General"],
+["What is Nigeria's federal legislature called?",["Parliament","Congress","National Assembly","House of Chiefs"],2,3,"Nigeria"],
+["Ken Saro-Wiwa was from which ethnic group?",["Ijaw","Ogoni","Ibibio","Efik"],1,3,"Nigeria"],
+["Yankari Game Reserve is in which state?",["Plateau","Bauchi","Kaduna","Gombe"],1,3,"Nigeria"],
+["Obudu Mountain Resort is in which state?",["Cross River","Akwa Ibom","Benue","Ebonyi"],0,3,"Nigeria"],
+["Olumo Rock is in which city?",["Ibadan","Ogbomoso","Abeokuta","Oyo"],2,3,"Nigeria"],
+["How many local government areas does Nigeria have?",["736","768","774","790"],2,3,"Nigeria"],
+["What is 6 cubed (6³)?",["36","216","196","256"],1,3,"Maths"],
+["Which blood group is the universal donor?",["AB positive","A positive","O negative","B negative"],2,3,"Science"],
+["Which is the largest internal organ in the human body?",["Lungs","Heart","Liver","Kidney"],2,3,"Science"],
+["How many players are on a basketball team on court?",["5","6","7","11"],0,3,"Sports"],
+["Who interpreted Pharaoh's dreams in Egypt?",["Moses","Daniel","Joseph","Jacob"],2,3,"Bible"]
+];
+
+
+</script>
+<script>
+{
+// ====== SETTINGS: paste your Worker address here after setup (leave empty for demo mode) ======
+const API="https://brain-clash-worker.iniobongobot961.workers.dev";
+// ============================================================================================
+const DEMO=!API;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem("bc_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("bc_"+k,JSON.stringify(v))}catch(e){}}};
+const toast=m=>{const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)};
+const lagosDay=()=>new Date(Date.now()+3600e3).toISOString().slice(0,10);
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+function avHTML(p){const ini=esc(String(p.nick||"?").slice(0,2).toUpperCase());const bg=`hsl(${hue(p.nick)} 55% 38%)`;
+ if(p.img)return `<img alt="" src="${esc(p.img)}">`;
+ if(!DEMO&&p.av&&p.id)return `<img alt="" src="${API}/avatar/${+p.id}" onerror="this.replaceWith(document.createTextNode('${ini}'))" style="background:${bg}">`;
+ return ini}
+function setAv(el,p){el.innerHTML=avHTML(p);el.style.background=`hsl(${hue(p.nick)} 55% 38%)`}
+let tok=store.get("tok",""),ME=null,INFO={sponsor:{},packs:[{id:"p1",n:1,price:400,label:"1 game"},{id:"p5",n:5,price:1800,label:"5 games"},{id:"p12",n:12,price:4000,label:"12 games"}]};
+let SND=store.get("snd",1);
+
+// ---------- sound ----------
+let AC=null;function tone(f,d,type="square",v=.08){if(!SND)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const sfx={tick:()=>tone(880,.06),ok:()=>{tone(660,.08,"triangle",.12);setTimeout(()=>tone(990,.14,"triangle",.12),80)},hit:()=>{tone(110,.25,"sawtooth",.15);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}},ko:()=>{tone(220,.3,"sawtooth",.15);setTimeout(()=>tone(150,.5,"sawtooth",.15),250)},vs:()=>tone(330,.4,"square",.06)};
+
+// ---------- network ----------
+async function api(path,body){
+ const r=await fetch(API+path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json",...(tok?{Authorization:"Bearer "+tok}:{})},body:body?JSON.stringify(body):undefined});
+ const j=await r.json().catch(()=>({error:"Network problem"}));if(r.status===401&&path!=="/register"){signOut(true)}if(j.error)throw new Error(j.error);return j;
+}
+// Demo world
+const BOTS=["AdaQueen","Chidi_K","Tunde4Real","Uyo_Lion","Ekaette_B","Musa_Brain","Ngozi99","Emeka_Ace","Blessing_O","Kunle_Fast"].map((n,i)=>({id:1000+i,nick:n,wins:5+((i*7)%23),losses:3+((i*5)%11),pts:20+((i*37)%90),s:i%4===3?"battle":"free",bot:1,skill:[.82,.74,.68,.6,.55,.78,.7,.64,.58,.72][i]}));
+const demo={me(){const d=store.get("demo_me",null);if(!d)return null;if(d.free_day!==lagosDay())d.free=true;else d.free=false;return d},
+ save(d){store.set("demo_me",d)},
+ charge(){const d=this.me();if(d.free_day!==lagosDay())d.free_day=lagosDay();else if(d.credits>0)d.credits--;else return false;this.save(d);return true},
+ can(){const d=this.me();return d.free_day!==lagosDay()||d.credits>0}};
+
+// ---------- auth screens ----------
+let regPic=null;
+$("rgA").onclick=()=>{$("rgA").setAttribute("aria-pressed",true);$("rgB").setAttribute("aria-pressed",false);$("fReg").classList.remove("hide");$("fSign").classList.add("hide")};
+$("rgB").onclick=()=>{$("rgB").setAttribute("aria-pressed",true);$("rgA").setAttribute("aria-pressed",false);$("fSign").classList.remove("hide");$("fReg").classList.add("hide")};
+function shrink(file){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=128;const s=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);ok(c.toDataURL("image/jpeg",.8))};img.onerror=no;img.src=URL.createObjectURL(file)})}
+$("rPic").onchange=async e=>{if(!e.target.files[0])return;regPic=await shrink(e.target.files[0]);$("rPrev").innerHTML=`<img alt="" src="${regPic}">`};
+$("fReg").onsubmit=async e=>{e.preventDefault();const b={name:$("rName").value.trim(),phone:$("rPhone").value.trim(),nick:$("rNick").value.trim(),avatar:regPic};
+ if(!/^[A-Za-z0-9_]{3,16}$/.test(b.nick))return toast("Nickname: 3–16 letters, numbers or _ (no spaces)");
+ if(DEMO){demo.save({id:1,name:b.name,phone:b.phone,nick:b.nick,img:regPic,credits:0,free_day:"",wins:0,losses:0,draws:0,pts:0,admin:true,hist:[]});tok="demo";store.set("tok",tok);return boot()}
+ try{const r=await api("/register",b);tok=r.token;store.set("tok",tok);ME=r.me;boot()}catch(x){toast(x.message)}};
+let pendT=null;
+$("fSign").onsubmit=async e=>{e.preventDefault();if(DEMO)return toast("Sign in works once the server is set up. In demo, create a new player.");
+ try{const r=await api("/signin",{phone:$("sPhone").value,nick:$("sNick").value});tok=r.token;store.set("tok",tok);showPending()}catch(x){toast(x.message)}};
+function showPending(){$("fSign").classList.add("hide");$("fReg").classList.add("hide");$("pend").classList.remove("hide");clearInterval(pendT);pendT=setInterval(async()=>{try{const r=await api("/me");if(!r.me.pending){clearInterval(pendT);boot()}}catch(e){}},8000)}
+$("pendX").onclick=()=>{clearInterval(pendT);signOut()};
+function signOut(silent){tok="";store.set("tok","");ME=null;try{lobbyWS&&lobbyWS.close()}catch(e){}lobbyWS=null;$("app").classList.add("hide");$("reg").classList.remove("hide");$("pend").classList.add("hide");$("fReg").classList.remove("hide");if(silent)toast("Please sign in again")}
+$("outB").onclick=()=>signOut();
+
+// ---------- boot ----------
+async function boot(){
+ if(!tok){$("reg").classList.remove("hide");return}
+ if(DEMO){ME=demo.me();if(!ME){tok="";return boot()}}
+ else{try{const r=await api("/me");ME=r.me;if(ME.pending){$("reg").classList.remove("hide");return showPending()}}catch(e){if(!ME){$("reg").classList.remove("hide");return}}
+  try{INFO=await api("/info")}catch(e){}}
+ $("reg").classList.add("hide");$("app").classList.remove("hide");$("demoBar").classList.toggle("hide",!DEMO);
+ renderMe();renderLobbyTop();connectLobby();
+}
+function balText(){const n=(ME.credits||0)+(ME.free?1:0);return n+" game"+(n===1?"":"s")}
+function renderLobbyTop(){
+ $("balT").textContent=balText();
+ $("freeT").textContent=ME.free?"Free battle ready":"Free battle used today";
+ $("freeS").textContent=ME.free?"Your first battle today costs nothing":"Comes back tomorrow. Or buy games to keep battling.";
+ const sp=INFO.sponsor||{};
+ const show=!!(sp.prize||sp.name)||DEMO;
+ const spHTML=DEMO&&!sp.prize?`<b>This week's prize:</b> ₦5,000 airtime for the No. 1 player <span class="sm mut">· sponsored by Your Business Here (sample)</span>`:`<b>This week's prize:</b> ${esc(sp.prize)}${sp.name?` <span class="sm mut">· sponsored by ${esc(sp.name)}</span>`:""}${sp.note?`<div class="sm mut">${esc(sp.note)}</div>`:""}`;
+ $("spon").classList.toggle("hide",!show);$("spon").innerHTML=spHTML;$("prizeT").classList.toggle("hide",!show);$("prizeT").innerHTML=spHTML;
+ const ch=INFO.champion;$("champ").hidden=!ch;if(ch)$("champ").innerHTML=`Last week's champion: <b style="color:var(--ink)">${esc(ch.nick)}</b> with ${+ch.pts} points`;
+}
+
+// ---------- lobby ----------
+let lobbyWS=null,online=[],retry=0,pending=null,incoming=null;
+function connectLobby(){
+ if(DEMO){online=BOTS.map(b=>({...b}));renderOnline();$("conn").textContent="";
+  clearInterval(demo.t);demo.t=setInterval(()=>{for(const b of online)if(Math.random()<.15)b.s=b.s==="free"?"battle":"free";if(!$("bt").classList.contains("hide"))return;renderOnline();
+   if(!incoming&&!pending&&!demo.sent&&Math.random()<.22){demo.sent=1;const b=online.find(x=>x.s==="free");if(b)gotChallenge({cid:"d"+Date.now(),from:b})}},7000);return}
+ try{lobbyWS&&lobbyWS.close()}catch(e){}
+ const ws=new WebSocket(API.replace(/^http/,"ws")+"/lobby?token="+encodeURIComponent(tok));lobbyWS=ws;$("conn").textContent="connecting…";
+ ws.onopen=()=>{retry=0;$("conn").textContent=""};
+ ws.onmessage=e=>{const m=JSON.parse(e.data);onLobby(m)};
+ ws.onclose=e=>{if(lobbyWS!==ws)return;$("conn").textContent="reconnecting…";if(e.code===4000)return $("conn").textContent="open on another screen";setTimeout(connectLobby,Math.min(15000,1000*2**retry++))};
+ clearInterval(connectLobby.p);connectLobby.p=setInterval(()=>{try{ws.readyState===1&&ws.send('{"t":"ping"}')}catch(e){}},25000);
+}
+function lsend(m){if(DEMO)return demoLobby(m);try{lobbyWS.send(JSON.stringify(m))}catch(e){toast("Not connected. Trying again…")}}
+function onLobby(m){
+ if(m.t==="online"){online=m.players.filter(p=>p.id!==ME.id);renderOnline()}
+ if(m.t==="challenged")gotChallenge(m);
+ if(m.t==="waiting"){pending=m.cid}
+ if(m.t==="declined"||m.t==="error"){closeWait();toast(m.msg)}
+ if(m.t==="cancelled"&&incoming&&incoming.cid===m.cid){closeChal();toast("Challenge cancelled")}
+ if(m.t==="need"){closeWait();closeChal();toast(m.msg);openBuy()}
+ if(m.t==="match"){closeWait();closeChal();const opp=m.p.find(p=>p.id!==ME.id);startBattle({mode:"real",id:m.id,p:m.p,opp})}
+}
+function renderOnline(){
+ const list=online;$("onN").textContent=list.length?`(${list.length})`:"";
+ if(!list.length){$("plist").innerHTML=`<div class="empty">Nobody else is online right now.<br>Invite friends, or practise with the bot while you wait.</div>`;return}
+ $("plist").innerHTML=list.map(p=>`<div class="pl"><div class="av" data-av="${+p.id}"></div><div class="n"><b>${esc(p.nick)}</b><span class="sm mut">${+p.wins||0}W · ${+p.losses||0}L · ${+p.pts||0} pts</span></div>${p.s==="battle"?`<span class="pill b">In battle</span>`:`<button class="go" data-ch="${+p.id}">Fight</button>`}</div>`).join("");
+ for(const el of $("plist").querySelectorAll("[data-av]")){const p=list.find(x=>x.id===+el.dataset.av);setAv(el,p)}
+}
+$("plist").onclick=e=>{const b=e.target.closest("[data-ch]");if(!b)return;const p=online.find(x=>x.id===+b.dataset.ch);if(!p)return;
+ if(!ME.free&&!(ME.credits>0)){toast("You have no game left");return openBuy()}
+ openWait(p);lsend({t:"challenge",to:p.id})};
+function openWait(p){setAv($("wtAv"),p);$("wtT").textContent="Waiting for "+p.nick;$("wtP").textContent="They have 20 seconds to accept.";$("wait").classList.remove("hide");cdBar($("wtCd"),20);clearTimeout(openWait.t);openWait.t=setTimeout(()=>{if(!$("wait").classList.contains("hide")){lsend({t:"cancel",cid:pending});closeWait();toast(p.nick+" didn't answer")}},20500)}
+function closeWait(){$("wait").classList.add("hide");pending=null;clearTimeout(openWait.t)}
+$("wtX").onclick=()=>{lsend({t:"cancel",cid:pending});closeWait()};
+function cdBar(el,s){el.style.transition="none";el.style.width="100%";requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition=`width ${s}s linear`;el.style.width="0%"}))}
+function gotChallenge(m){incoming=m;setAv($("chAv"),m.from);$("chT").textContent=m.from.nick+" wants to fight!";$("chP").textContent=`${+m.from.wins||0} wins · ${+m.from.pts||0} points. Accepting uses 1 game${ME.free?" (your free one)":""}.`;$("chal").classList.remove("hide");cdBar($("chCd"),20);sfx.vs();
+ clearTimeout(gotChallenge.t);gotChallenge.t=setTimeout(()=>{if(incoming&&incoming.cid===m.cid){lsend({t:"decline",cid:m.cid});closeChal()}},20000)}
+function closeChal(){$("chal").classList.add("hide");incoming=null;clearTimeout(gotChallenge.t)}
+$("chNo").onclick=()=>{if(incoming)lsend({t:"decline",cid:incoming.cid});closeChal()};
+$("chYes").onclick=()=>{if(!incoming)return;if(!ME.free&&!(ME.credits>0)){closeChal();toast("You have no game left");return openBuy()}lsend({t:"accept",cid:incoming.cid})};
+function demoLobby(m){
+ if(m.t==="challenge"){const b=online.find(x=>x.id===m.to);pending="d"+Date.now();const cid=pending;
+  setTimeout(()=>{if(pending!==cid)return;if(Math.random()<.85){demo.charge();ME=demo.me();renderLobbyTop();closeWait();startBattle({mode:"bot",opp:b,ranked:true})}else{closeWait();toast(b.nick+" declined. Try someone else.")}},1600+Math.random()*1500)}
+ if(m.t==="cancel"){pending=null}
+ if(m.t==="accept"){const b=incoming.from;if(!demo.charge()){closeChal();return openBuy()}ME=demo.me();renderLobbyTop();closeChal();startBattle({mode:"bot",opp:b,ranked:true})}
+ if(m.t==="decline"){}
+}
+$("pracB").onclick=()=>startBattle({mode:"bot",opp:{id:999,nick:"Bot_Oga",wins:0,losses:0,pts:0,skill:.66},ranked:false});
+$("shareB").onclick=async()=>{const d={title:"Brain Clash",text:"Fight me on Brain Clash: 5-second quiz battles!",url:location.href};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text+" "+d.url);toast("Link copied")}}catch(e){}};
+
+// ---------- buying ----------
+function openBuy(){
+ $("packs").innerHTML=(INFO.packs||[]).map(p=>`<button class="pk" data-pk="${esc(p.id)}"><span style="color:var(--ink);font-family:inherit">${esc(p.label)}</span><span>₦${(+p.price).toLocaleString()}</span></button>`).join("");
+ $("buy").classList.remove("hide")}
+$("buyB").onclick=openBuy;$("byX").onclick=()=>$("buy").classList.add("hide");
+$("packs").onclick=async e=>{const b=e.target.closest("[data-pk]");if(!b)return;const pk=INFO.packs.find(p=>p.id===b.dataset.pk);
+ if(DEMO){const d=demo.me();d.credits+=pk.n;demo.save(d);ME=demo.me();renderLobbyTop();$("buy").classList.add("hide");return toast(`Demo: added ${pk.n} game${pk.n>1?"s":""} (no real payment)`)}
+ try{b.disabled=true;const r=await api("/pay/init",{pack:pk.id,email:$("byE").value.trim()});
+  await loadPaystack();const pop=new PaystackPop();
+  pop.resumeTransaction(r.access_code,{onSuccess:async t=>{try{const v=await api("/pay/verify",{reference:t.reference||r.reference});ME=v.me;renderLobbyTop();toast("Payment received. Let's fight!")}catch(x){toast(x.message)}$("buy").classList.add("hide")},onCancel:()=>toast("Payment cancelled")});
+ }catch(x){toast(x.message)}finally{b.disabled=false}};
+function loadPaystack(){return window.PaystackPop?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://js.paystack.co/v2/inline.js";s.onload=ok;s.onerror=()=>no(new Error("Could not load Paystack"));document.head.appendChild(s)})}
+
+// ---------- battle ----------
+let B=null; // current battle state
+function botQs(){const out=[];for(const l of [1,2,3]){const pool=QBANK.filter(q=>q[3]===l).sort(()=>Math.random()-.5).slice(0,GAME.PER);for(const r of pool)out.push(shuffleQ({q:r[0],o:r[1],ans:r[2]}))}return out}
+function startBattle(o){
+ const me={id:ME.id,nick:ME.nick,av:ME.av,img:ME.img};const opp={id:o.opp.id,nick:o.opp.nick,av:o.opp.av};
+ B={mode:o.mode,ranked:o.ranked,me,opp,k:0,cur:null,picked:-1,ws:null,eng:null,over:false};
+ if(o.mode==="real"){B.k=o.p[0].id===ME.id?0:1}
+ if(!DEMO&&lobbyWS)lsend({t:"status",s:"battle"});
+ $("bt").classList.remove("hide");$("endS").classList.add("hide");$("ann").classList.add("hide");
+ setAv($("b0av"),me);setAv($("b1av"),opp);$("b0n").textContent=me.nick;$("b1n").textContent=opp.nick;
+ hp([100,100]);$("qT").textContent=o.mode==="real"?"Connecting…":"Get ready…";$("opts").innerHTML="";$("bStage").textContent=o.ranked===false?"PRACTICE":"STAGE 1";
+ $("bSnd").textContent="Sound: "+(SND?"on":"off");$("bQuit").textContent="Give up";
+ if(o.mode==="real"){
+  const ws=new WebSocket(API.replace(/^http/,"ws")+"/match/"+o.id+"?token="+encodeURIComponent(tok));B.ws=ws;
+  ws.onmessage=e=>onB(JSON.parse(e.data));ws.onclose=()=>{if(B&&B.ws===ws&&!B.over)setTimeout(()=>{if(B&&!B.over)toast("Connection lost. Reconnecting…"),reconnectMatch(o)},1200)};
+ }else{
+  const players=[{id:me.id,nick:me.nick},{id:opp.id,nick:opp.nick}];const skill=o.opp.skill||.65;
+  B.eng=new Battle(players,botQs(),m=>{onB(m);if(m.t==="q"){const acc=Math.max(.25,skill-m.s*.08);const t=900+Math.random()*3600*(1.1-skill);const q=B.eng.qs[m.i];
+   setTimeout(()=>{if(B&&B.eng&&!B.eng.done)B.eng.answer(opp.id,m.i,Math.random()<acc?q.ans:(q.ans+1+Math.floor(Math.random()*3))%4)},t)}},r=>{});
+  B.eng.start();
+ }
+}
+function reconnectMatch(o){if(!B||B.over)return;const ws=new WebSocket(API.replace(/^http/,"ws")+"/match/"+o.id+"?token="+encodeURIComponent(tok));B.ws=ws;ws.onmessage=e=>onB(JSON.parse(e.data))}
+function hp(h){const mine=h[B.k],theirs=h[1-B.k];const set=(el,v)=>{el.querySelector("i").style.width=v+"%";el.querySelector("b").textContent=v};set($("hp0"),mine);set($("hp1"),theirs)}
+function announce(html,ms=1100){const a=$("ann");a.querySelector("b").innerHTML=html;a.classList.remove("hide");const b=a.querySelector("b");b.style.animation="none";b.offsetWidth;b.style.animation="";clearTimeout(announce.t);announce.t=setTimeout(()=>a.classList.add("hide"),ms)}
+let fuseT=null;
+function fuse(ms){clearInterval(fuseT);const t0=Date.now(),C=$("fuseC"),N=$("fuseN"),F=$("fuse");let last=6;
+ const step=()=>{const left=Math.max(0,ms-(Date.now()-t0));C.style.strokeDashoffset=276.5*(1-left/ms);C.style.stroke=left<2000?"#ff3355":"#ff9a1f";const s=Math.ceil(left/1000);N.textContent=s;F.classList.toggle("hot",left<2000);if(s<last&&s<=3&&s>0)sfx.tick();last=s;if(!left)clearInterval(fuseT)};
+ step();fuseT=setInterval(step,100)}
+function onB(m){
+ if(!B)return;
+ if(m.t==="wait"){$("qT").textContent=`Waiting for ${B.opp.nick} to join…`}
+ if(m.t==="vs"){showVS()}
+ if(m.t==="sync"){$("vs").classList.add("hide");hp(m.hp);for(const x of m.log)if(x.t!=="vs")onB(x)}
+ if(m.t==="stage"){$("vs").classList.add("hide");$("bStage").textContent=B.ranked===false?"PRACTICE · "+m.label.toUpperCase():m.label.toUpperCase();$("qT").textContent=m.label;$("opts").innerHTML="";
+  announce(`${esc(m.label.toUpperCase())}<small>${m.s===0?"FIGHT!":"Hits ×"+m.mult}</small>`,2000);sfx.vs()}
+ if(m.t==="q"){B.cur=m;B.picked=-1;$("b0l").textContent="";$("b1l").textContent="";
+  $("bStage").textContent=(B.ranked===false?"PRACTICE · ":"")+["STAGE 1","STAGE 2","FINAL"][m.s]+` · ${m.n}/${m.of}`;
+  $("qT").textContent=m.q;$("opts").innerHTML=m.o.map((t,i)=>`<button data-o="${i}">${esc(t)}</button>`).join("");fuse(m.ms)}
+ if(m.t==="locked"){const mine=m.k===B.k;$(mine?"b0l":"b1l").textContent=mine?"LOCKED IN":"ANSWERED"}
+ if(m.t==="res"){clearInterval(fuseT);const r=m.r[B.k],o=m.r[1-B.k];
+  for(const b of $("opts").children){const i=+b.dataset.o;b.disabled=true;if(i===m.ans)b.classList.add("ok");else if(i===r.c)b.classList.add("no");if(i===o.c&&o.c!==-1)b.classList.add("op")}
+  if(r.ok)sfx.ok();
+  if(r.dmg)hitFx(1,r.dmg);if(o.dmg)setTimeout(()=>hitFx(0,o.dmg),r.dmg?250:0);
+  hp(m.hp);$("b0l").textContent=r.ok?`+${r.dmg} HIT`:(r.c===-1?"TOO SLOW":"MISSED");$("b1l").textContent=o.ok?`+${o.dmg} HIT`:(o.c===-1?"TOO SLOW":"MISSED")}
+ if(m.t==="left"){toast((m.k===B.k?"You":B.opp.nick)+" left the battle")}
+ if(m.t==="end")endBattle(m);
+ if(m.t==="points"&&B){const p=m.pts[ME.id];if(p!=null)$("enP").textContent=`+${p} points`;}
+}
+function hitFx(side,dmg){const f=$(side?"f1":"f0");f.classList.remove("shake");f.offsetWidth;f.classList.add("shake");const d=document.createElement("div");d.className="dmg";d.textContent="-"+dmg;const r=f.getBoundingClientRect();d.style.left=(side?r.right-90:r.left+50)+"px";d.style.top=(r.top+20)+"px";$("bt").appendChild(d);setTimeout(()=>d.remove(),1200);sfx.hit()}
+$("opts").onclick=e=>{const b=e.target.closest("[data-o]");if(!b||!B||!B.cur||B.picked>=0)return;B.picked=+b.dataset.o;b.classList.add("pick");
+ for(const x of $("opts").children)if(x!==b)x.disabled=true;
+ if(B.ws)try{B.ws.send(JSON.stringify({t:"ans",i:B.cur.i,c:B.picked}))}catch(x){}else if(B.eng)B.eng.answer(ME.id,B.cur.i,B.picked)};
+function showVS(){const v=$("vs");v.classList.remove("hide");for(const el of v.querySelectorAll(".side,.v")){el.style.animation="none";el.offsetWidth;el.style.animation=""}
+ setAv($("vs0"),B.me);setAv($("vs1"),B.opp);$("vs0n").textContent=B.me.nick;$("vs1n").textContent=B.opp.nick;
+ $("vs0r").textContent=`${ME.wins||0} wins`;$("vs1r").textContent=B.opp.id===999?"Practice bot":`${online.find(x=>x.id===B.opp.id)?.wins??"?"} wins`;sfx.vs();setTimeout(sfx.vs,600)}
+function endBattle(m){
+ if(!B||B.over)return;B.over=true;clearInterval(fuseT);
+ const win=m.winner===ME.id,draw=m.winner===null;
+ if(m.ko){announce("K.O.",1500);sfx.ko()}
+ setTimeout(()=>{
+  $("enT").textContent=draw?"DRAW":win?"YOU WIN":"YOU LOSE";$("enT").style.color=draw?"#ffd27a":win?"var(--win)":"var(--bad)";
+  $("enS").textContent=m.ko?(win?"Knock-out! "+B.opp.nick+" is down.":"You got knocked out."):"After the Final Stage";
+  const s=m.stats,mine=s[B.k],th=s[1-B.k];
+  $("enC").innerHTML=`<div><span class="sm mut">${esc(B.me.nick)}</span><b>${mine.correct} correct</b><span class="sm mut">${mine.avg?(mine.avg/1000).toFixed(1)+"s average":"–"}</span></div><div><span class="sm mut">${esc(B.opp.nick)}</span><b>${th.correct} correct</b><span class="sm mut">${th.avg?(th.avg/1000).toFixed(1)+"s average":"–"}</span></div>`;
+  $("enP").textContent=B.ranked===false?"Practice: no points":"";
+  if(DEMO&&B.ranked){const d=demo.me();const pts=draw?2:win?3+Math.floor(m.hp[B.k]/20):1;d[draw?"draws":win?"wins":"losses"]++;d.pts+=pts;d.hist=[{opp:B.opp.nick,res:draw?"Draw":win?"Won":"Lost",pts,ko:m.ko,t:Date.now()},...(d.hist||[])].slice(0,20);demo.save(d);ME=demo.me();$("enP").textContent=`+${pts} points`}
+  $("endS").classList.remove("hide");
+ },m.ko?1400:300);
+}
+$("enB").onclick=async()=>{closeBattle();if(!DEMO){try{const r=await api("/me");ME=r.me}catch(e){}}renderLobbyTop();renderMe()};
+function closeBattle(){if(B){try{B.ws&&B.ws.close()}catch(e){}if(B.eng){B.eng.done=true;clearTimeout(B.eng.tm)}}B=null;clearInterval(fuseT);$("bt").classList.add("hide");if(!DEMO&&lobbyWS)lsend({t:"status",s:"free"})}
+$("bQuit").onclick=()=>{if(!B)return;if(B.over)return closeBattle();
+ if(!B.sure){B.sure=1;$("bQuit").textContent="Tap again to give up";setTimeout(()=>{if(B){B.sure=0;$("bQuit").textContent="Give up"}},2500);return}
+ $("ann").classList.add("hide");
+ if(B.ws)try{B.ws.send('{"t":"quit"}')}catch(e){}else if(B.eng)B.eng.forfeit(ME.id)};
+$("bSnd").onclick=()=>{SND=SND?0:1;store.set("snd",SND);$("bSnd").textContent="Sound: "+(SND?"on":"off")};
+
+// ---------- leaderboard ----------
+let rkAll=false;
+async function renderRanks(){
+ $("rkW").setAttribute("aria-pressed",!rkAll);$("rkA").setAttribute("aria-pressed",rkAll);
+ let rows=[];
+ if(DEMO){const d=demo.me();rows=[...BOTS.map(b=>({id:b.id,nick:b.nick,pts:rkAll?b.pts*3:b.pts,wins:b.wins})),{id:1,nick:d.nick,pts:d.pts,wins:d.wins,img:d.img}].sort((a,b)=>b.pts-a.pts)}
+ else{try{rows=(await api("/board"+(rkAll?"?w=all":""))).rows}catch(e){$("rlist").innerHTML=`<div class="empty">${esc(e.message)}</div>`;return}}
+ if(!rows.length){$("rlist").innerHTML=`<div class="empty">No battles yet this week. Be the first on the board!</div>`;return}
+ $("rlist").innerHTML=rows.map((r,i)=>`<div class="rk t${i+1}"><span class="num">${i+1}</span><div class="av" data-i="${i}"></div><span class="n">${esc(r.nick)}${r.id===ME.id?' <span class="sm mut">(you)</span>':""}</span><span class="p">${+r.pts} pts</span></div>`).join("");
+ for(const el of $("rlist").querySelectorAll("[data-i]")){const r=rows[+el.dataset.i];setAv(el,r.id===ME.id?{...r,img:ME.img,av:ME.av}:r)}
+}
+$("rkW").onclick=()=>{rkAll=false;renderRanks()};$("rkA").onclick=()=>{rkAll=true;renderRanks()};
+
+// ---------- me + admin ----------
+async function renderMe(){
+ setAv($("meAv"),ME);$("meNick").textContent=ME.nick;$("meName").textContent=ME.name||"";
+ $("mW").textContent=ME.wins||0;$("mL").textContent=ME.losses||0;$("mD").textContent=ME.draws||0;$("mP").textContent=ME.pts||0;
+ let h=[];
+ if(DEMO)h=(ME.hist||[]).map(x=>[x.opp,x.res+(x.ko?" (K.O.)":""),x.pts]);
+ else{try{h=(await api("/history")).rows.map(r=>{const meA=r.a===ME.id;const res=r.winner==null?"Draw":r.winner===ME.id?"Won":"Lost";return[meA?r.nb:r.na,res+(r.ko?" (K.O.)":""),null]})}catch(e){}}
+ $("hist").innerHTML=h.length?h.map(x=>`<div class="hi"><span>vs <b>${esc(x[0])}</b></span><span class="mut">${esc(x[1])}${x[2]!=null?" · +"+x[2]:""}</span></div>`).join(""):`<p class="mut">No battles yet. Go to the Arena and pick a fight.</p>`;
+ $("admin").classList.toggle("hide",!ME.admin);if(ME.admin)renderAdmin();
+}
+async function renderAdmin(){
+ if(DEMO){$("aStats").textContent="Demo: admin tools work once the server is connected.";$("aPend").textContent="No requests.";return}
+ try{const s=await api("/admin/stats");$("aStats").innerHTML=`${s.players} players · ${s.matches} battles · ₦${(+s.revenue).toLocaleString()} from ${s.sales} payments · Questions: ${s.questions.map(q=>`L${q.lvl}: ${q.n}`).join(", ")}`;
+  $("aSpN").value=s.sponsor.name||"";$("aSpP").value=s.sponsor.prize||"";$("aSpT").value=s.sponsor.note||"";
+  const p=await api("/admin/pending");$("aPend").innerHTML=p.rows.length?p.rows.map(r=>`<div class="hi"><span><b>${esc(r.nick)}</b> · ${esc(r.name)} · ${esc(r.phone)}</span><span><button class="pill" data-ap="${esc(r.token)}" data-ok="1">Approve</button> <button class="pill b" data-ap="${esc(r.token)}" data-ok="0">Reject</button></span></div>`).join(""):"No requests.";
+ }catch(e){$("aStats").textContent=e.message}}
+$("aPend").onclick=async e=>{const b=e.target.closest("[data-ap]");if(!b)return;try{await api("/admin/approve",{token:b.dataset.ap,ok:b.dataset.ok==="1"});renderAdmin()}catch(x){toast(x.message)}};
+$("aSpS").onclick=async()=>{if(DEMO)return toast("Works once the server is connected");try{await api("/admin/sponsor",{name:$("aSpN").value,prize:$("aSpP").value,note:$("aSpT").value});INFO=await api("/info");renderLobbyTop();toast("Sponsor saved")}catch(x){toast(x.message)}};
+$("aQS").onclick=async()=>{if(DEMO)return toast("Works once the server is connected");
+ const rows=$("aQ").value.split("\n").map(l=>l.split("|").map(s=>s.trim())).filter(a=>a.length>=7).map(a=>({q:a[0],o:a.slice(1,5),ans:+a[5]-1,lvl:+a[6],cat:a[7]||"General"}));
+ if(!rows.length)return toast("Use the format shown, one question per line");try{const r=await api("/admin/questions",{rows});toast(`Added ${r.added} question${r.added===1?"":"s"}`);$("aQ").value="";renderAdmin()}catch(x){toast(x.message)}};
+$("aGs").onclick=async()=>{if(DEMO)return toast("Works once the server is connected");try{await api("/admin/grant",{who:$("aGw").value,n:+$("aGn").value||1});toast("Games given");$("aGw").value="";$("aGn").value=""}catch(x){toast(x.message)}};
+$("meNewPic").onclick=()=>$("mePic").click();$("meAv").onclick=()=>$("mePic").click();
+$("mePic").onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=await shrink(f);
+ if(DEMO){const m=demo.me();m.img=d;demo.save(m);ME=demo.me();renderMe();return}
+ try{await api("/avatar",{avatar:d});ME.img=d;ME.av=true;renderMe();toast("Photo updated")}catch(x){toast(x.message)}};
+
+// ---------- tabs ----------
+document.querySelector("nav.tabs").onclick=e=>{const b=e.target.closest("[data-go]");if(!b)return;
+ for(const x of ["lobby","ranks","me"])$("v-"+x).classList.toggle("hide",x!==b.dataset.go);
+ for(const x of document.querySelectorAll("nav.tabs button"))x.dataset.go===b.dataset.go?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current");
+ if(b.dataset.go==="ranks")renderRanks();if(b.dataset.go==="me")renderMe();scrollTo(0,0)};
+
+boot();
+if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude/.test(location.host)){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
+}
+</script>
+</body>
+</html>
