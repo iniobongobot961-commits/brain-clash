@@ -165,10 +165,10 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
  <div class="sec"><h3>Recent battles</h3><div id="hist" class="card" style="padding:4px 16px"></div></div>
  <div class="sec"><h3>How to play</h3><div class="card"><ul class="rules" style="margin:0;padding-left:20px">
   <li>Pick an online player and challenge them. If they accept, the battle starts.</li>
-  <li>3 stages of 10 questions. You have <b>5 seconds</b> for each one.</li>
+  <li id="perRule">3 stages of 5 questions. You have <b>5 seconds</b> for each one.</li>
   <li>Every right answer hits your opponent. Faster answers hit harder, and later stages hit harder still.</li>
   <li>Health reaches zero = <b>K.O.</b> Otherwise, most health left after the Final Stage wins.</li>
-  <li>Each battle uses 1 game for each player. Your first battle each day is free.</li>
+  <li id="freeRule">Each battle uses 1 game for each player. Your first battle each day is free.</li>
   <li id="bnRule" hidden></li>
   <li id="capRule" hidden></li>
   <li>Want to learn from the best? Tap <b>Watch</b> on any live battle in the Arena. Watching is free.</li>
@@ -183,6 +183,14 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
   <h4>Winners</h4>
   <div class="seg" style="margin:0"><button id="awT" aria-pressed="true">This week</button><button id="awL" aria-pressed="false">Last week</button></div>
   <div id="aWin" class="sm"></div>
+  <h4>Questions per stage</h4>
+  <div class="sm mut">Each battle has 3 stages. Fewer questions = shorter battles; hits get stronger so knock-outs stay exciting. 3 to 10.</div>
+  <div class="row2"><input id="aPer" inputmode="numeric" placeholder="e.g. 5"><button class="btn ghost" id="aPerS">Save</button></div>
+  <h4>Free battles & selling</h4>
+  <div class="sm mut">Free battles each player gets per day (0 = unlimited).</div>
+  <div class="row2"><input id="aFr" inputmode="numeric" placeholder="e.g. 3"><button class="btn ghost" id="aFrS">Save</button></div>
+  <div class="sm mut" style="margin-top:6px">Selling games (Buy button)</div>
+  <div class="chips" id="aSale" style="display:flex;gap:8px"><button class="pill" data-sale="1">ON</button><button class="pill b" data-sale="0">OFF</button></div>
   <h4>Game prices</h4>
   <div class="sm mut">What players pay for extra games. Up to 6 options.</div>
   <div id="aPk"></div>
@@ -319,14 +327,14 @@ function shuffleQ(row){ // row: {q,o:[4],ans} -> options shuffled
   return {q:row.q,o:idx.map(k=>row.o[k]),ans:idx.indexOf(row.ans)};
 }
 class Battle{
-  // players: [{id,nick}, {id,nick}]  qs: 30 questions {q,o,ans} (10 per stage)  emit(msg) sends to both  onEnd(result)
-  constructor(players,qs,emit,onEnd){this.p=players;this.qs=qs;this.emit=emit;this.onEnd=onEnd;this.hp=[GAME.HP,GAME.HP];this.i=-1;this.cur=null;this.st=[{c:0,ms:0,n:0},{c:0,ms:0,n:0}];this.done=false;this.tm=null}
+  // players: [{id,nick}, {id,nick}]  qs: 3 equal stages of questions {q,o,ans}; hits scale up when stages are shorter  emit(msg) sends to both  onEnd(result)
+  constructor(players,qs,emit,onEnd){this.p=players;this.qs=qs;this.per=Math.max(1,Math.round(qs.length/3));this.scale=GAME.PER/this.per;this.emit=emit;this.onEnd=onEnd;this.hp=[GAME.HP,GAME.HP];this.i=-1;this.cur=null;this.st=[{c:0,ms:0,n:0},{c:0,ms:0,n:0}];this.done=false;this.tm=null}
   T(f,ms){clearTimeout(this.tm);this.tm=setTimeout(f,ms)}
   start(){this.emit({t:"vs",p:this.p});this.T(()=>this.stage(0),4300)}
   stage(s){this.s=s;this.emit({t:"stage",s,label:GAME.STAGES[s].label,mult:GAME.STAGES[s].mult});this.T(()=>this.ask(),2300)}
   ask(){
     this.i++;const q=this.qs[this.i];this.cur={i:this.i,t0:Date.now(),a:{}};
-    this.emit({t:"q",i:this.i,n:this.i%GAME.PER+1,of:GAME.PER,s:this.s,q:q.q,o:q.o,ms:GAME.QMS,at:this.cur.t0});
+    this.emit({t:"q",i:this.i,n:this.i%this.per+1,of:this.per,s:this.s,q:q.q,o:q.o,ms:GAME.QMS,at:this.cur.t0});
     this.T(()=>this.reveal(),GAME.QMS+250);
   }
   answer(id,i,c){
@@ -340,14 +348,14 @@ class Battle{
   reveal(){
     const cur=this.cur;if(!cur||cur.done)return;cur.done=true;
     const q=this.qs[cur.i],mult=GAME.STAGES[this.s].mult,r=[];
-    for(const k of [0,1]){const a=cur.a[k];const ok=!!a&&a.c===q.ans;const dmg=ok?hitPower(a.ms,mult):0;r.push({c:a?a.c:-1,ok,ms:a?a.ms:null,dmg});
+    for(const k of [0,1]){const a=cur.a[k];const ok=!!a&&a.c===q.ans;const dmg=ok?hitPower(a.ms,mult*this.scale):0;r.push({c:a?a.c:-1,ok,ms:a?a.ms:null,dmg});
       this.st[k].n++;if(ok){this.st[k].c++;this.st[k].ms+=a.ms}}
     this.hp[1]=Math.max(0,this.hp[1]-r[0].dmg);this.hp[0]=Math.max(0,this.hp[0]-r[1].dmg);
     this.emit({t:"res",i:cur.i,ans:q.ans,r,hp:this.hp.slice()});
     if(this.hp[0]<=0||this.hp[1]<=0)return this.T(()=>this.end(true),1600);
     const nx=cur.i+1;
     if(nx>=this.qs.length)return this.T(()=>this.end(false),GAME.REVEAL);
-    if(nx%GAME.PER===0)return this.T(()=>this.stage(nx/GAME.PER),GAME.REVEAL);
+    if(nx%this.per===0)return this.T(()=>this.stage(nx/this.per),GAME.REVEAL);
     this.T(()=>this.ask(),GAME.REVEAL);
   }
   end(ko){
@@ -490,10 +498,10 @@ async function api(path,body){
 }
 // Demo world
 const BOTS=["AdaQueen","Chidi_K","Tunde4Real","Uyo_Lion","Ekaette_B","Musa_Brain","Ngozi99","Emeka_Ace","Blessing_O","Kunle_Fast"].map((n,i)=>({id:1000+i,nick:n,wins:5+((i*7)%23),losses:3+((i*5)%11),pts:20+((i*37)%90),s:i===3||i===7?"battle":"free",bot:1,skill:[.82,.74,.68,.6,.55,.78,.7,.64,.58,.72][i]}));
-const demo={me(){const d=store.get("demo_me",null);if(!d)return null;{const bN=INFO.best??7,s=(d.wks||[]).slice().sort((a,b)=>b-a);d.week={pts:s.slice(0,bN).reduce((a,b)=>a+b,0),played:s.length,best:bN}}if(d.free_day!==lagosDay())d.free=true;else d.free=false;return d},
+const demo={me(){const d=store.get("demo_me",null);if(!d)return null;{const bN=INFO.best??7,s=(d.wks||[]).slice().sort((a,b)=>b-a);d.week={pts:s.slice(0,bN).reduce((a,b)=>a+b,0),played:s.length,best:bN}}{const fN=INFO.free??1;if(d.fday!==lagosDay()){d.fday=lagosDay();d.fused=0}d.freeLeft=fN===0?999:Math.max(0,fN-(d.fused||0))}return d},
  save(d){store.set("demo_me",d)},
- charge(){const d=this.me();if(d.free_day!==lagosDay())d.free_day=lagosDay();else if(d.credits>0)d.credits--;else return false;this.save(d);return true},
- can(){const d=this.me();return d.free_day!==lagosDay()||d.credits>0}};
+ charge(){const d=this.me();if(d.freeLeft>0)d.fused=(d.fused||0)+1;else if(d.credits>0)d.credits--;else return false;this.save(d);return true},
+ can(){const d=this.me();return d.freeLeft>0||d.credits>0}};
 
 // ---------- auth screens ----------
 let regPic=null;
@@ -514,7 +522,9 @@ function signOut(silent){tok="";store.set("tok","");ME=null;try{lobbyWS&&lobbyWS
 $("outB").onclick=()=>signOut();
 
 // ---------- boot ----------
-function priceLine(){const p=(INFO.packs||[]).find(x=>x.n===1)||(INFO.packs||[])[0];if(p)$("regPrice").textContent=`You get 1 free battle every day. More battles from ₦${Math.round(p.price/p.n).toLocaleString()} each.`}
+function priceLine(){const fN=INFO.free??1,fr=fN===0?"Unlimited free battles.":`${fN} free battle${fN===1?"":"s"} every day.`;
+ const p=(INFO.packs||[]).find(x=>x.n===1)||(INFO.packs||[])[0];
+ $("regPrice").textContent=fr+(salesOn()&&p?` More battles from ₦${Math.round(p.price/p.n).toLocaleString()} each.`:"")}
 async function boot(){
  if(!DEMO&&!boot.info){boot.info=1;try{INFO=await api("/info")}catch(e){}}
  priceLine();
@@ -525,11 +535,16 @@ async function boot(){
  $("reg").classList.add("hide");$("app").classList.remove("hide");$("demoBar").classList.toggle("hide",!DEMO);
  renderMe();renderLobbyTop();connectLobby();
 }
-function balText(){const n=(ME.credits||0)+(ME.free?1:0);return n+" game"+(n===1?"":"s")}
+const canPlay=()=>(ME.freeLeft||0)>0||(ME.credits||0)>0;
+const salesOn=()=>INFO.sales!==false;
+function balText(){if((ME.freeLeft||0)>=999)return "Unlimited";const n=(ME.credits||0)+(ME.freeLeft||0);return n+" battle"+(n===1?"":"s")+" left"}
+function noGames(){if(salesOn()){toast("You have no battles left");openBuy()}else toast("You've used today's free battles. Come back tomorrow!")}
 function renderLobbyTop(){
  $("balT").textContent=balText();
- $("freeT").textContent=ME.free?"Free battle ready":"Free battle used today";
- $("freeS").textContent=ME.free?"Your first battle today costs nothing":"Comes back tomorrow. Or buy games to keep battling.";
+ const fl=ME.freeLeft||0,fN=INFO.free??1;
+ $("buyB").classList.toggle("hide",!salesOn());
+ $("freeT").textContent=fl>=999?"Unlimited free battles":fl>0?`${fl} free battle${fl===1?"":"s"} left today`:"Free battles used today";
+ $("freeS").textContent=fl>=999?"Play as much as you like":fl>0?`Everyone gets ${fN} free a day`:salesOn()?"More tomorrow. Or buy games to keep battling.":"More free battles tomorrow!";
  const bn7=INFO.best??7,wk=ME.week||{pts:0,played:0};
  $("capT").textContent=`Your week: ${+wk.pts} pt${wk.pts==1?"":"s"} (best ${bn7} of ${+wk.played} battle${wk.played===1?"":"s"})`;
  const sp=INFO.sponsor||{};
@@ -560,7 +575,7 @@ function onLobby(m){
  if(m.t==="waiting"){pending=m.cid}
  if(m.t==="declined"||m.t==="error"){closeWait();toast(m.msg)}
  if(m.t==="cancelled"&&incoming&&incoming.cid===m.cid){closeChal();toast("Challenge cancelled")}
- if(m.t==="need"){closeWait();closeChal();toast(m.msg);openBuy()}
+ if(m.t==="need"){closeWait();closeChal();toast(m.msg);if(salesOn())openBuy()}
  if(m.t==="match"){closeWait();closeChal();const opp=m.p.find(p=>p.id!==ME.id);startBattle({mode:"real",id:m.id,p:m.p,opp})}
 }
 function renderBattles(){
@@ -592,29 +607,29 @@ function renderOnline(){
  for(const el of $("plist").querySelectorAll("[data-av]")){const p=list.find(x=>x.id===+el.dataset.av);setAv(el,p)}
 }
 $("plist").onclick=e=>{const b=e.target.closest("[data-ch]");if(!b)return;const p=online.find(x=>x.id===+b.dataset.ch);if(!p)return;
- if(!ME.free&&!(ME.credits>0)){toast("You have no game left");return openBuy()}
+ if(!canPlay())return noGames();
  openWait(p);lsend({t:"challenge",to:p.id})};
 function openWait(p){setAv($("wtAv"),p);$("wtT").textContent="Waiting for "+p.nick;$("wtP").textContent="They have 20 seconds to accept.";$("wait").classList.remove("hide");cdBar($("wtCd"),20);clearTimeout(openWait.t);openWait.t=setTimeout(()=>{if(!$("wait").classList.contains("hide")){lsend({t:"cancel",cid:pending});closeWait();toast(p.nick+" didn't answer")}},20500)}
 function closeWait(){$("wait").classList.add("hide");pending=null;clearTimeout(openWait.t)}
 $("wtX").onclick=()=>{lsend({t:"cancel",cid:pending});closeWait()};
 function cdBar(el,s){el.style.transition="none";el.style.width="100%";requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transition=`width ${s}s linear`;el.style.width="0%"}))}
-function gotChallenge(m){incoming=m;setAv($("chAv"),m.from);$("chT").textContent=m.from.nick+" wants to fight!";$("chP").textContent=`${+m.from.wins||0} wins · ${+m.from.pts||0} points. Accepting uses 1 game${ME.free?" (your free one)":""}.`;$("chal").classList.remove("hide");cdBar($("chCd"),20);sfx.vs();
+function gotChallenge(m){incoming=m;setAv($("chAv"),m.from);$("chT").textContent=m.from.nick+" wants to fight!";$("chP").textContent=`${+m.from.wins||0} wins · ${+m.from.pts||0} points. Accepting uses 1 battle${(ME.freeLeft||0)>0?" (a free one)":""}.`;$("chal").classList.remove("hide");cdBar($("chCd"),20);sfx.vs();
  clearTimeout(gotChallenge.t);gotChallenge.t=setTimeout(()=>{if(incoming&&incoming.cid===m.cid){lsend({t:"decline",cid:m.cid});closeChal()}},20000)}
 function closeChal(){$("chal").classList.add("hide");incoming=null;clearTimeout(gotChallenge.t)}
 $("chNo").onclick=()=>{if(incoming)lsend({t:"decline",cid:incoming.cid});closeChal()};
-$("chYes").onclick=()=>{if(!incoming)return;if(!ME.free&&!(ME.credits>0)){closeChal();toast("You have no game left");return openBuy()}lsend({t:"accept",cid:incoming.cid})};
+$("chYes").onclick=()=>{if(!incoming)return;if(!canPlay()){closeChal();return noGames()}lsend({t:"accept",cid:incoming.cid})};
 function demoLobby(m){
  if(m.t==="challenge"){const b=online.find(x=>x.id===m.to);pending="d"+Date.now();const cid=pending;
   setTimeout(()=>{if(pending!==cid)return;if(Math.random()<.85){demo.charge();ME=demo.me();renderLobbyTop();closeWait();startBattle({mode:"bot",opp:b,ranked:true})}else{closeWait();toast(b.nick+" declined. Try someone else.")}},1600+Math.random()*1500)}
  if(m.t==="cancel"){pending=null}
- if(m.t==="accept"){const b=incoming.from;if(!demo.charge()){closeChal();return openBuy()}ME=demo.me();renderLobbyTop();closeChal();startBattle({mode:"bot",opp:b,ranked:true})}
+ if(m.t==="accept"){const b=incoming.from;if(!demo.charge()){closeChal();return noGames()}ME=demo.me();renderLobbyTop();closeChal();startBattle({mode:"bot",opp:b,ranked:true})}
  if(m.t==="decline"){}
 }
 $("pracB").onclick=()=>startBattle({mode:"bot",opp:{id:999,nick:"Bot_Oga",wins:0,losses:0,pts:0,skill:.66},ranked:false});
 $("shareB").onclick=async()=>{const d={title:"Brain Clash",text:"Fight me on Brain Clash: 5-second quiz battles!",url:location.href};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text+" "+d.url);toast("Link copied")}}catch(e){}};
 
 // ---------- buying ----------
-function openBuy(){
+function openBuy(){if(!salesOn())return toast("Game sales are paused. Enjoy your free battles!");
  $("packs").innerHTML=(INFO.packs||[]).map(p=>`<button class="pk" data-pk="${esc(p.id)}"><span style="color:var(--ink);font-family:inherit">${esc(p.label)}</span><span>₦${(+p.price).toLocaleString()}</span></button>`).join("");
  $("buy").classList.remove("hide")}
 $("buyB").onclick=openBuy;$("byX").onclick=()=>$("buy").classList.add("hide");
@@ -628,7 +643,7 @@ function loadPaystack(){return window.PaystackPop?Promise.resolve():new Promise(
 
 // ---------- battle ----------
 let B=null; // current battle state
-function botQs(){const out=[];for(const l of [1,2,3]){const pool=QBANK.filter(q=>q[3]===l).sort(()=>Math.random()-.5).slice(0,GAME.PER);for(const r of pool)out.push(shuffleQ({q:r[0],o:r[1],ans:r[2]}))}return out}
+function botQs(){const out=[];for(const l of [1,2,3]){const pool=QBANK.filter(q=>q[3]===l).sort(()=>Math.random()-.5).slice(0,INFO.per??5);for(const r of pool)out.push(shuffleQ({q:r[0],o:r[1],ans:r[2]}))}return out}
 function watchBattle(bt){
  const [a,b]=bt.p;
  B={mode:bt.demo?"botwatch":"watch",spec:true,ranked:true,me:{id:a.id,nick:a.nick,av:a.av},opp:{id:b.id,nick:b.nick,av:b.av},k:0,cur:null,picked:-1,ws:null,eng:null,over:false};
@@ -745,6 +760,8 @@ async function renderMe(){
  if(DEMO)h=(ME.hist||[]).map(x=>[x.opp,x.res+(x.ko?" (K.O.)":""),x.pts]);
  else{try{h=(await api("/history")).rows.map(r=>{const meA=r.a===ME.id;const res=r.winner==null?"Draw":r.winner===ME.id?"Won":"Lost";return[meA?r.nb:r.na,res+(r.ko?" (K.O.)":""),null]})}catch(e){}}
  $("hist").innerHTML=h.length?h.map(x=>`<div class="hi"><span>vs <b>${esc(x[0])}</b></span><span class="mut">${esc(x[1])}${x[2]!=null?" · +"+x[2]:""}</span></div>`).join(""):`<p class="mut">No battles yet. Go to the Arena and pick a fight.</p>`;
+ {const fN=INFO.free??1;$("freeRule").textContent=fN===0?"Battles are free and unlimited right now.":`You get ${fN} free battle${fN===1?"":"s"} every day.`+(salesOn()?" Extra battles can be bought with the Buy button.":"")}
+ $("perRule").innerHTML=`3 stages of ${INFO.per??5} questions (easy, medium, hard). You have <b>5 seconds</b> for each one.`;
  const cpR=INFO.best??7;$("capRule").hidden=false;$("capRule").innerHTML=`<b>Fair play:</b> your weekly score is your <b>best ${cpR} battles</b> of the week. Play more to replace a bad result. Ties go to the player with fewer battles.`;
  const wb=INFO.winbonus??3;$("bnRule").hidden=!wb;$("bnRule").innerHTML=`<b>Win bonus:</b> every ${wb} wins earns you 1 free game.`;
  $("admin").classList.toggle("hide",!ME.admin);if(ME.admin)renderAdmin();
@@ -770,6 +787,16 @@ async function loadWinners(){$("awT").setAttribute("aria-pressed",!awLast);$("aw
 $("awT").onclick=()=>{awLast=false;loadWinners()};$("awL").onclick=()=>{awLast=true;loadWinners()};$("aRef").onclick=()=>{loadLive();loadWinners()};
 $("aWin").onclick=async e=>{const b=e.target.closest("[data-pd]");if(!b)return;if(DEMO)return toast("Works once the server is connected");
  try{await api("/admin/paid",{wk:lastWin.wk,pid:+b.dataset.pd,paid:b.dataset.on==="1"});loadWinners()}catch(x){toast(x.message)}};
+$("aPerS").onclick=async()=>{const n=+$("aPer").value;if(!(n>=3&&n<=10))return toast("Enter a number from 3 to 10");
+ if(DEMO){INFO.per=n;renderMe();return toast(`Demo: ${n} questions per stage`)}
+ try{await api("/admin/per",{n});INFO=await api("/info");renderMe();toast(`Saved: ${n} questions per stage. New battles use it.`)}catch(x){toast(x.message)}};
+function saleBtns(){for(const b of $("aSale").children){const on=(b.dataset.sale==="1")===salesOn();b.style.outline=on?"2px solid var(--fire2)":"none";b.style.opacity=on?1:.5}}
+$("aSale").onclick=async e=>{const b=e.target.closest("[data-sale]");if(!b)return;const on=b.dataset.sale==="1";
+ if(DEMO){INFO.sales=on;saleBtns();renderLobbyTop();priceLine();return toast(on?"Demo: selling ON":"Demo: selling OFF")}
+ try{await api("/admin/sales",{on});INFO=await api("/info");saleBtns();renderLobbyTop();priceLine();toast(on?"Selling games is ON":"Selling games is OFF. Buy button hidden.")}catch(x){toast(x.message)}};
+$("aFrS").onclick=async()=>{const n=+$("aFr").value;if(!(n>=0))return toast("Enter a number");
+ if(DEMO){INFO.free=n;ME=demo.me();renderLobbyTop();priceLine();renderMe();return toast("Demo: saved")}
+ try{await api("/admin/free",{n});INFO=await api("/info");const r=await api("/me");ME=r.me;renderLobbyTop();priceLine();renderMe();toast(n?`Saved: ${n} free battles a day`:"Saved: unlimited free battles")}catch(x){toast(x.message)}};
 let pkRows=[];
 function drawPk(){$("aPk").innerHTML=pkRows.map((p,i)=>`<div class="pkr"><div><label>Games</label><input inputmode="numeric" data-pn="${i}" value="${+p.n||""}"></div><div><label>Price (₦)</label><input inputmode="numeric" data-pp="${i}" value="${+p.price||""}"></div><button data-px="${i}" aria-label="Remove option">×</button></div>`).join("")+`<div id="pkSum"></div>`;pkSum()}
 function pkSum(){const el=$("pkSum");if(el)el.innerHTML=pkRows.map(p=>p.n&&p.price?`<span class="sm mut" style="margin-right:10px">${p.n} = ₦${Math.round(p.price/p.n).toLocaleString()}/game</span>`:"").join("")}
@@ -786,6 +813,7 @@ $("aBs").onclick=async()=>{const n=+$("aBn").value;if(!(n>=0))return toast("Ente
  try{await api("/admin/winbonus",{every:n});INFO=await api("/info");toast(n?`Saved: 1 free game every ${n} wins`:"Win bonus turned off");renderMe()}catch(x){toast(x.message)}};
 async function renderAdmin(){
  pkRows=(INFO.packs||[]).map(p=>({n:p.n,price:p.price}));drawPk();
+ $("aFr").value=INFO.free??1;saleBtns();$("aPer").value=INFO.per??5;
  $("aBn").value=INFO.winbonus??3;$("aCp").value=INFO.best??7;loadLive();loadWinners();renderControl();
  if(DEMO){$("aStats").textContent="Demo: the admin tools below show sample data until the server is connected.";$("aPend").textContent="No requests.";return}
  try{const s=await api("/admin/stats");$("aStats").innerHTML=`${s.players} players · ${s.matches} battles · ₦${(+s.revenue).toLocaleString()} from ${s.sales} payments · Questions: ${s.questions.map(q=>`L${q.lvl}: ${q.n}`).join(", ")}`;
