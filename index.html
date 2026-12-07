@@ -165,9 +165,9 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
  <div class="sec"><h3>Recent battles</h3><div id="hist" class="card" style="padding:4px 16px"></div></div>
  <div class="sec"><h3>How to play</h3><div class="card"><ul class="rules" style="margin:0;padding-left:20px">
   <li>Pick an online player and challenge them. If they accept, the battle starts.</li>
-  <li id="perRule">3 stages of 5 questions. You have <b>5 seconds</b> for each one.</li>
-  <li>Every right answer hits your opponent. Faster answers hit harder, and later stages hit harder still.</li>
-  <li>Health reaches zero = <b>K.O.</b> Otherwise, most health left after the Final Stage wins.</li>
+  <li id="perRule">3 rounds of 5 questions. You have <b>5 seconds</b> for each one.</li>
+  <li>Every right answer hits your opponent. Faster answers hit harder, and later rounds hit harder still.</li>
+  <li>Health reaches zero = <b>K.O.</b> Otherwise, most health left after the Final Round wins.</li>
   <li id="freeRule">Each battle uses 1 game for each player. Your first battle each day is free.</li>
   <li id="bnRule" hidden></li>
   <li id="capRule" hidden></li>
@@ -183,8 +183,8 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
   <h4>Winners</h4>
   <div class="seg" style="margin:0"><button id="awT" aria-pressed="true">This week</button><button id="awL" aria-pressed="false">Last week</button></div>
   <div id="aWin" class="sm"></div>
-  <h4>Questions per stage</h4>
-  <div class="sm mut">Each battle has 3 stages. Fewer questions = shorter battles; hits get stronger so knock-outs stay exciting. 3 to 10.</div>
+  <h4>Questions per round</h4>
+  <div class="sm mut">Each battle has 3 rounds. Fewer questions = shorter battles; hits get stronger so knock-outs stay exciting. 3 to 10.</div>
   <div class="row2"><input id="aPer" inputmode="numeric" placeholder="e.g. 5"><button class="btn ghost" id="aPerS">Save</button></div>
   <h4>Free battles & selling</h4>
   <div class="sm mut">Free battles each player gets per day (0 = unlimited).</div>
@@ -287,6 +287,36 @@ nav.tabs svg{width:24px;height:24px}
 .ann{position:absolute;inset:0;display:grid;place-items:center;z-index:8;pointer-events:none}
 .ann b{font-family:Bungee,sans-serif;font-size:clamp(46px,15vw,96px);color:#ffd27a;text-shadow:0 4px 0 #8a1a08,0 0 30px rgba(255,77,31,.6);animation:pop .9s ease-out both;text-align:center;line-height:1}
 .ann b small{display:block;font-size:.34em;color:#fff;text-shadow:0 2px 0 #000}
+#flash{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(circle at 50% 50%,transparent 40%,rgba(255,30,60,.55))}
+#flash.on{animation:fl .6s ease-out}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+#verdict{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);z-index:7;text-align:center;pointer-events:none;animation:vin .35s cubic-bezier(.2,1.6,.4,1) both;background:rgba(20,12,18,.94);border:1px solid var(--line);border-radius:26px;padding:22px 34px;min-width:230px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#verdict .vi{width:96px;height:96px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-size:64px;font-weight:900;color:#fff;box-shadow:0 0 0 8px rgba(255,255,255,.08),0 12px 40px rgba(0,0,0,.5)}
+.arena.rev .qt,.arena.rev .fuse{visibility:hidden}
+#verdict.ok .vi{background:radial-gradient(circle at 35% 30%,#5dffa6,#13a457)}
+#verdict.no .vi{background:radial-gradient(circle at 35% 30%,#ff7a8d,#c4122f)}
+#verdict.slow .vi{background:radial-gradient(circle at 35% 30%,#ffd27a,#c27800)}
+#verdict b{display:block;font-family:Bungee,sans-serif;font-size:30px;text-shadow:0 3px 0 #000}
+#verdict.ok b{color:#5dffa6}#verdict.no b{color:#ff7a8d}#verdict.slow b{color:#ffd27a}
+#verdict small{display:block;font-weight:800;color:#ffd27a;font-size:16px;margin-top:4px;min-height:20px}
+@keyframes vin{from{transform:translate(-50%,-50%) scale(.3);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+#rsum{position:absolute;inset:0;z-index:9;background:rgba(8,4,7,.9);display:grid;place-items:center;padding:20px}
+#rsum .rbox{width:min(100%,440px);text-align:center;animation:pop .6s ease-out both}
+#rsum .rt{font-family:Bungee,sans-serif;font-size:clamp(26px,8vw,38px);color:#ffd27a;text-shadow:0 3px 0 #8a1a08}
+#rsum .rw{font-weight:800;font-size:20px;margin:10px 0 16px}
+#rsum .rg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#rsum .rg>div{background:var(--pan);border:2px solid var(--line);border-radius:18px;padding:14px 10px}
+#rsum .rg>div.win{border-color:#ffd27a;box-shadow:0 0 24px rgba(255,210,122,.25)}
+#rsum .rg .av{width:56px;height:56px;margin:0 auto 6px;font-size:20px}
+#rsum .rg b{display:block;font-size:15px;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rsum .rg span{display:block;font-size:14px;color:var(--mut)}
+#rsum .rg span i{font-style:normal;color:var(--ink);font-weight:800}
+#rsum .rn{font-family:Bungee,sans-serif;font-size:clamp(30px,10vw,48px);color:#fff;margin-top:22px;opacity:0;animation:pop .7s 2.2s ease-out both}
+.hp.low{animation:lowp 0.8s infinite}
+@keyframes lowp{50%{box-shadow:0 0 0 3px rgba(255,51,85,.7)}}
+#confetti{position:absolute;inset:0;pointer-events:none;z-index:11;overflow:hidden}
+#confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:cf linear forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(720deg)}}
 @keyframes pop{from{transform:scale(2.2);opacity:0}40%{transform:scale(.95);opacity:1}to{transform:scale(1)}}
 #vs{position:absolute;inset:0;z-index:9;display:grid;grid-template-rows:1fr auto 1fr;background:#000;overflow:hidden}
 #vs .side{display:flex;align-items:center;gap:16px;padding:0 24px}
@@ -305,7 +335,7 @@ nav.tabs svg{width:24px;height:24px}
 .esc b{display:block;font-size:17px}
 </style>
 <div id="bt" class="hide" role="dialog" aria-label="Battle">
- <div class="fz"><div class="ft" id="f0"><div class="av" id="b0av"></div><div><div class="nm" id="b0n">You</div><div class="lk" id="b0l"></div></div></div><div class="mid" id="bStage">STAGE 1</div><div class="ft r" id="f1"><div class="av" id="b1av"></div><div><div class="nm" id="b1n">Opponent</div><div class="lk" id="b1l"></div></div></div></div>
+ <div class="fz"><div class="ft" id="f0"><div class="av" id="b0av"></div><div><div class="nm" id="b0n">You</div><div class="lk" id="b0l"></div></div></div><div class="mid" id="bStage">ROUND 1</div><div class="ft r" id="f1"><div class="av" id="b1av"></div><div><div class="nm" id="b1n">Opponent</div><div class="lk" id="b1l"></div></div></div></div>
  <div class="hpw"><div class="hp" id="hp0"><i style="width:100%"></i><b>100</b></div><div class="hp r" id="hp1"><i style="width:100%"></i><b>100</b></div></div>
  <div class="arena" id="arena">
   <div class="fuse" id="fuse"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#3b2636" stroke-width="9"/><circle id="fuseC" cx="50" cy="50" r="44" fill="none" stroke="#ff9a1f" stroke-width="9" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="fuseN">5</b></div>
@@ -314,13 +344,17 @@ nav.tabs svg{width:24px;height:24px}
  </div>
  <div class="bq"><button id="bQuit">Give up</button><span class="bwat" id="bWat"></span><button id="bSnd">Sound: on</button></div>
  <div class="ann hide" id="ann"><b></b></div>
+ <div id="flash"></div>
+ <div id="verdict" class="hide" aria-live="polite"><div class="vi"></div><b></b><small></small></div>
+ <div id="rsum" class="hide"><div class="rbox"><div class="rt" id="rsT">ROUND 1 COMPLETE</div><div class="rw" id="rsW"></div><div class="rg" id="rsG"></div><div class="rn" id="rsN"></div></div></div>
+ <div id="confetti" aria-hidden="true"></div>
  <div id="vs" class="hide"><div class="side s1"><div class="av" id="vs0"></div><div><h2 id="vs0n"></h2><div class="rec" id="vs0r"></div></div></div><div class="v">VS</div><div class="side s2"><div class="av" id="vs1"></div><div><h2 id="vs1n"></h2><div class="rec" id="vs1r"></div></div></div></div>
  <div id="endS" class="hide"><div><h2 id="enT">YOU WIN</h2><div class="mut" id="enS"></div><div class="esc" id="enC"></div><div id="enP" style="font-weight:800;color:var(--fire2);min-height:24px"></div><button class="btn" id="enB" style="margin-top:16px">Back to the arena</button></div></div>
 </div>
 
 <script>
 // Brain Clash battle engine — the same rules run on the server (real matches) and in the app (demo + practice)
-const GAME={HP:100,PER:10,QMS:5000,REVEAL:1900,STAGES:[{label:"Stage 1",lvl:1,mult:1},{label:"Stage 2",lvl:2,mult:1.25},{label:"Final Stage",lvl:3,mult:1.5}]};
+const GAME={HP:100,PER:10,QMS:5000,REVEAL:2800,BREAK:6000,STAGES:[{label:"Round 1",lvl:1,mult:1},{label:"Round 2",lvl:2,mult:1.25},{label:"Final Round",lvl:3,mult:1.5}]};
 function hitPower(ms,mult){return Math.round((3+5*Math.max(0,1-ms/GAME.QMS))*mult)}
 function shuffleQ(row){ // row: {q,o:[4],ans} -> options shuffled
   const idx=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
@@ -328,10 +362,10 @@ function shuffleQ(row){ // row: {q,o:[4],ans} -> options shuffled
 }
 class Battle{
   // players: [{id,nick}, {id,nick}]  qs: 3 equal stages of questions {q,o,ans}; hits scale up when stages are shorter  emit(msg) sends to both  onEnd(result)
-  constructor(players,qs,emit,onEnd){this.p=players;this.qs=qs;this.per=Math.max(1,Math.round(qs.length/3));this.scale=GAME.PER/this.per;this.emit=emit;this.onEnd=onEnd;this.hp=[GAME.HP,GAME.HP];this.i=-1;this.cur=null;this.st=[{c:0,ms:0,n:0},{c:0,ms:0,n:0}];this.done=false;this.tm=null}
+  constructor(players,qs,emit,onEnd){this.p=players;this.qs=qs;this.per=Math.max(1,Math.round(qs.length/3));this.scale=GAME.PER/this.per;this.emit=emit;this.onEnd=onEnd;this.hp=[GAME.HP,GAME.HP];this.i=-1;this.cur=null;this.st=[{c:0,ms:0,n:0},{c:0,ms:0,n:0}];this.streak=[0,0];this.ss=[{c:0,dmg:0},{c:0,dmg:0}];this.done=false;this.tm=null}
   T(f,ms){clearTimeout(this.tm);this.tm=setTimeout(f,ms)}
   start(){this.emit({t:"vs",p:this.p});this.T(()=>this.stage(0),4300)}
-  stage(s){this.s=s;this.emit({t:"stage",s,label:GAME.STAGES[s].label,mult:GAME.STAGES[s].mult});this.T(()=>this.ask(),2300)}
+  stage(s){this.s=s;this.ss=[{c:0,dmg:0},{c:0,dmg:0}];this.emit({t:"stage",s,label:GAME.STAGES[s].label,mult:GAME.STAGES[s].mult});this.T(()=>this.ask(),2300)}
   ask(){
     this.i++;const q=this.qs[this.i];this.cur={i:this.i,t0:Date.now(),a:{}};
     this.emit({t:"q",i:this.i,n:this.i%this.per+1,of:this.per,s:this.s,q:q.q,o:q.o,ms:GAME.QMS,at:this.cur.t0});
@@ -348,14 +382,17 @@ class Battle{
   reveal(){
     const cur=this.cur;if(!cur||cur.done)return;cur.done=true;
     const q=this.qs[cur.i],mult=GAME.STAGES[this.s].mult,r=[];
-    for(const k of [0,1]){const a=cur.a[k];const ok=!!a&&a.c===q.ans;const dmg=ok?hitPower(a.ms,mult*this.scale):0;r.push({c:a?a.c:-1,ok,ms:a?a.ms:null,dmg});
-      this.st[k].n++;if(ok){this.st[k].c++;this.st[k].ms+=a.ms}}
+    for(const k of [0,1]){const a=cur.a[k];const ok=!!a&&a.c===q.ans;const dmg=ok?hitPower(a.ms,mult*this.scale):0;
+      this.streak[k]=ok?this.streak[k]+1:0;r.push({c:a?a.c:-1,ok,ms:a?a.ms:null,dmg,streak:this.streak[k]});
+      this.st[k].n++;if(ok){this.st[k].c++;this.st[k].ms+=a.ms;this.ss[k].c++;this.ss[k].dmg+=dmg}}
     this.hp[1]=Math.max(0,this.hp[1]-r[0].dmg);this.hp[0]=Math.max(0,this.hp[0]-r[1].dmg);
     this.emit({t:"res",i:cur.i,ans:q.ans,r,hp:this.hp.slice()});
     if(this.hp[0]<=0||this.hp[1]<=0)return this.T(()=>this.end(true),1600);
     const nx=cur.i+1;
     if(nx>=this.qs.length)return this.T(()=>this.end(false),GAME.REVEAL);
-    if(nx%this.per===0)return this.T(()=>this.stage(nx/this.per),GAME.REVEAL);
+    if(nx%this.per===0)return this.T(()=>{const ss=this.ss,w=ss[0].dmg>ss[1].dmg?0:ss[1].dmg>ss[0].dmg?1:-1;
+      this.emit({t:"stageEnd",s:this.s,label:GAME.STAGES[this.s].label,next:GAME.STAGES[this.s+1].label,ss,hp:this.hp.slice(),w:w<0?null:this.p[w].id});
+      this.T(()=>this.stage(nx/this.per),GAME.BREAK)},GAME.REVEAL);
     this.T(()=>this.ask(),GAME.REVEAL);
   }
   end(ko){
@@ -489,6 +526,17 @@ let SND=store.get("snd",1);
 
 // ---------- sound ----------
 let AC=null;function tone(f,d,type="square",v=.08){if(!SND)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+let NOISE=null;
+function noiseBuf(){if(NOISE)return NOISE;const b=AC.createBuffer(1,AC.sampleRate*0.2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return NOISE=b}
+function applause(dur=2.2){if(!SND)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime,buf=noiseBuf();
+ const claps=Math.round(dur*38);for(let i=0;i<claps;i++){const t=t0+Math.random()*dur,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+  s.buffer=buf;f.type="bandpass";f.frequency.value=900+Math.random()*1800;f.Q.value=1.2;const fade=1-Math.max(0,(t-t0)/dur-.6)*2;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35*fade,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+.06);
+  s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t,Math.random()*.1,.08)}}catch(e){}}
+function buzzer(){tone(110,.55,"sawtooth",.12);setTimeout(()=>tone(82,.7,"sawtooth",.12),120)}
+function say(t){if(!SND||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.02;u.pitch=.7;u.volume=1;
+ const v=speechSynthesis.getVoices().find(v=>/en[-_](GB|NG|US)/i.test(v.lang)&&/male|daniel|george|david|guy/i.test(v.name))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+const spoken=n=>String(n||"").replace(/_/g," ").replace(/(\d+)/g," $1 ");
 const sfx={tick:()=>tone(880,.06),ok:()=>{tone(660,.08,"triangle",.12);setTimeout(()=>tone(990,.14,"triangle",.12),80)},hit:()=>{tone(110,.25,"sawtooth",.15);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}},ko:()=>{tone(220,.3,"sawtooth",.15);setTimeout(()=>tone(150,.5,"sawtooth",.15),250)},vs:()=>tone(330,.4,"square",.06)};
 
 // ---------- network ----------
@@ -592,7 +640,7 @@ function renderControl(){
  if(!ME||!ME.admin||$("v-me").classList.contains("hide"))return;
  const bl=renderBattles.cur||[];$("ctlN").textContent=bl.length?`· ${bl.length} live`:"";
  if(!bl.length){$("aCtl").innerHTML=`<p class="mut sm" style="margin:0">No battles running right now.</p>`;return}
- $("aCtl").innerHTML=bl.map((b,i)=>{const hp=b.hp||[100,100];const st=b.i==null?"Starting…":`${["Stage 1","Stage 2","Final"][b.s||0]} · Q${(b.i%10)+1}/10`;
+ $("aCtl").innerHTML=bl.map((b,i)=>{const hp=b.hp||[100,100];const st=b.i==null?"Starting…":`${["Round 1","Round 2","Final"][b.s||0]} · Q${(b.i%(INFO.per??5))+1}/${INFO.per??5}`;
   return `<div class="cc"><div class="t"><span style="color:var(--fire2)">${esc(b.p[0].nick)}</span><span style="color:#9fd0ff">${esc(b.p[1].nick)}</span></div>
   <div class="hb"><i style="width:${+hp[0]}%"></i></div><div class="hb r"><i style="width:${+hp[1]}%"></i></div>
   <div class="m"><span>${+hp[0]} – ${+hp[1]} HP</span><span>${st}</span><span>👁 ${+b.w||0}</span></div>
@@ -655,9 +703,9 @@ function watchBattle(bt){
  ws.onmessage=e=>onB(JSON.parse(e.data));ws.onclose=()=>{if(B&&B.ws===ws&&!B.over)$("qT").textContent="This battle has ended."};
 }
 function openArena(){
- $("bt").classList.remove("hide");$("endS").classList.add("hide");$("ann").classList.add("hide");
+ $("bt").classList.remove("hide");$("verdict").classList.add("hide");$("rsum").classList.add("hide");$("confetti").innerHTML="";$("endS").classList.add("hide");$("ann").classList.add("hide");
  setAv($("b0av"),B.me);setAv($("b1av"),B.opp);$("b0n").textContent=B.me.nick;$("b1n").textContent=B.opp.nick;
- hp([100,100]);$("qT").textContent=B.spec?"Joining the battle…":B.mode==="real"?"Connecting…":"Get ready…";$("opts").innerHTML="";$("bStage").textContent=B.spec?"WATCHING":B.ranked===false?"PRACTICE":"STAGE 1";
+ hp([100,100]);$("qT").textContent=B.spec?"Joining the battle…":B.mode==="real"?"Connecting…":"Get ready…";$("opts").innerHTML="";$("bStage").textContent=B.spec?"WATCHING":B.ranked===false?"PRACTICE":"ROUND 1";
  $("bSnd").textContent="Sound: "+(SND?"on":"off");$("bQuit").textContent=B.spec?"Leave":"Give up";$("bWat").textContent="";
 }
 function startBattle(o){
@@ -677,7 +725,7 @@ function startBattle(o){
  }
 }
 function reconnectMatch(o){if(!B||B.over)return;const ws=new WebSocket(API.replace(/^http/,"ws")+"/match/"+o.id+"?token="+encodeURIComponent(tok));B.ws=ws;ws.onmessage=e=>onB(JSON.parse(e.data))}
-function hp(h){const mine=h[B.k],theirs=h[1-B.k];const set=(el,v)=>{el.querySelector("i").style.width=v+"%";el.querySelector("b").textContent=v};set($("hp0"),mine);set($("hp1"),theirs)}
+function hp(h){const mine=h[B.k],theirs=h[1-B.k];const set=(el,v)=>{el.querySelector("i").style.width=v+"%";el.querySelector("b").textContent=v;el.classList.toggle("low",v>0&&v<=25)};set($("hp0"),mine);set($("hp1"),theirs)}
 function announce(html,ms=1100){const a=$("ann");a.querySelector("b").innerHTML=html;a.classList.remove("hide");const b=a.querySelector("b");b.style.animation="none";b.offsetWidth;b.style.animation="";clearTimeout(announce.t);announce.t=setTimeout(()=>a.classList.add("hide"),ms)}
 let fuseT=null;
 function fuse(ms){clearInterval(fuseT);const t0=Date.now(),C=$("fuseC"),N=$("fuseN"),F=$("fuse");let last=6;
@@ -691,15 +739,18 @@ function onB(m){
   for(const x of m.log){if(x.t==="vs")continue;if(x.t==="q"){if(x!==last)continue;x.ms=Math.max(300,x.ms-(m.now-x.at))}if(x.t==="stage"&&x!==last)continue;onB(x)}B.syncing=false;hp(m.hp)}
  if(m.t==="watchers"){$("bWat").textContent=m.n?`👁 ${m.n} watching`:""}
  if(m.t==="stage"){$("vs").classList.add("hide");$("bStage").textContent=B.spec?"👁 "+m.label.toUpperCase():B.ranked===false?"PRACTICE · "+m.label.toUpperCase():m.label.toUpperCase();$("qT").textContent=m.label;$("opts").innerHTML="";
-  announce(`${esc(m.label.toUpperCase())}<small>${m.s===0?"FIGHT!":"Hits ×"+m.mult}</small>`,2000);sfx.vs()}
- if(m.t==="q"){B.cur=m;B.picked=-1;$("b0l").textContent="";$("b1l").textContent="";
-  $("bStage").textContent=(B.spec?"👁 ":B.ranked===false?"PRACTICE · ":"")+["STAGE 1","STAGE 2","FINAL"][m.s]+` · ${m.n}/${m.of}`;
+  $("rsum").classList.add("hide");
+  announce(`${esc(m.label.toUpperCase())}<small>${m.s===0?"FIGHT!":"Hits ×"+m.mult+" · FIGHT!"}</small>`,2000);sfx.vs();
+  if(!B.syncing)say(m.label+"! Fight!")}
+ if(m.t==="stageEnd")roundSummary(m);
+ if(m.t==="q"){B.cur=m;B.picked=-1;$("verdict").classList.add("hide");$("arena").classList.remove("rev");$("b0l").textContent="";$("b1l").textContent="";
+  $("bStage").textContent=(B.spec?"👁 ":B.ranked===false?"PRACTICE · ":"")+["ROUND 1","ROUND 2","FINAL"][m.s]+` · ${m.n}/${m.of}`;
   $("qT").textContent=m.q;$("opts").innerHTML=m.o.map((t,i)=>`<button data-o="${i}"${B.spec?" disabled style='opacity:1'":""}>${esc(t)}</button>`).join("");fuse(m.ms)}
  if(m.t==="locked"){const mine=m.k===B.k;$(mine?"b0l":"b1l").textContent=mine&&!B.spec?"LOCKED IN":"ANSWERED"}
  if(m.t==="res"){clearInterval(fuseT);const r=m.r[B.k],o=m.r[1-B.k];
   for(const b of $("opts").children){const i=+b.dataset.o;b.disabled=true;if(i===m.ans)b.classList.add("ok");else if(i===r.c&&!B.spec)b.classList.add("no");if(i===o.c&&o.c!==-1)b.classList.add("op");if(B.spec&&i===r.c&&r.c!==-1)b.classList.add("mp")}
-  if(r.ok&&!B.spec&&!B.syncing)sfx.ok();
-  if(r.dmg)hitFx(1,r.dmg);if(o.dmg)setTimeout(()=>hitFx(0,o.dmg),r.dmg?250:0);
+  if(!B.spec&&!B.syncing){if(r.ok)sfx.ok();verdict(r.ok?"ok":r.c===-1?"slow":"no",r)}
+  if(r.dmg)hitFx(1,r.dmg);if(o.dmg)setTimeout(()=>{hitFx(0,o.dmg);if(!B.spec){const f=$("flash");f.classList.remove("on");f.offsetWidth;f.classList.add("on")}},r.dmg?350:0);
   hp(m.hp);$("b0l").textContent=r.ok?`+${r.dmg} HIT`:(r.c===-1?"TOO SLOW":"MISSED");$("b1l").textContent=o.ok?`+${o.dmg} HIT`:(o.c===-1?"TOO SLOW":"MISSED")}
  if(m.t==="left"){toast((m.k===B.k?"You":B.opp.nick)+" left the battle")}
  if(m.t==="end")endBattle(m);
@@ -707,6 +758,28 @@ function onB(m){
   const cnt=!m.counted||m.counted[ME.id]!==false;const wk=ME.week||{};
   if(p!=null)$("enP").innerHTML=`+${p} point${p===1?"":"s"}`+(m.bonus&&m.bonus[ME.id]?" · +1 FREE GAME (win bonus)":"")+`<br><span class="sm mut" style="font-weight:600">${cnt?`In your best ${wk.best||INFO.best||7} this week.`:`Not in your best ${wk.best||INFO.best||7} this week (your top battles scored higher).`} Week total: ${+wk.pts||0} pts</span>`;}
 }
+let vT=null;
+function verdict(kind,r){const v=$("verdict");v.className=kind;v.querySelector(".vi").textContent=kind==="ok"?"✓":kind==="no"?"✗":"⏱";
+ v.querySelector("b").textContent=kind==="ok"?"CORRECT":kind==="no"?"WRONG":"TOO SLOW";
+ v.querySelector("small").textContent=kind==="ok"?(r.streak>=3?`+${r.dmg} HIT · 🔥 ${r.streak} IN A ROW!`:`+${r.dmg} HIT`):"";
+ v.style.animation="none";v.offsetWidth;v.style.animation="";$("arena").classList.add("rev");clearTimeout(vT);vT=setTimeout(()=>{v.classList.add("hide");$("arena").classList.remove("rev")},2300);
+ if(kind!=="ok")tone(kind==="no"?160:240,.25,"square",.07)}
+function roundSummary(m){
+ if(B.syncing)return;const P=[B.me,B.opp],ks=[B.k,1-B.k],wid=m.w;
+ $("rsT").textContent=m.label.toUpperCase()+" COMPLETE";
+ const wn=wid===B.me.id?B.me:wid===B.opp.id?B.opp:null;
+ $("rsW").innerHTML=wn?`🏆 ${esc(wn.nick)} takes ${esc(m.label)}!`:`${esc(m.label)} is a draw!`;
+ $("rsG").innerHTML=P.map((p,j)=>{const k=ks[j],s=m.ss[k];return `<div class="${wid===p.id?"win":""}"><div class="av" data-rs="${j}"></div><b>${esc(p.nick)}</b><span><i>${s.c}</i> correct</span><span><i>${s.dmg}</i> damage dealt</span><span><i>${m.hp[k]}</i> HP left</span></div>`}).join("");
+ for(const el of $("rsG").querySelectorAll("[data-rs]"))setAv(el,P[+el.dataset.rs]);
+ $("rsN").textContent=m.next.toUpperCase()+"!";$("rsN").style.animation="none";$("rsN").offsetWidth;$("rsN").style.animation="";
+ $("verdict").classList.add("hide");$("rsum").classList.remove("hide");
+ const iWon=wid===ME.id;
+ if(B.spec||iWon)applause(2.2);else if(wn)buzzer();
+ setTimeout(()=>say(wn?spoken(wn.nick)+" wins "+m.label+"!":m.label+" is a draw!"),600);
+}
+function confetti(){const c=$("confetti");c.innerHTML="";const cols=["#ffd27a","#ff4d1f","#2f8cff","#2ee07f","#fff"];
+ for(let i=0;i<70;i++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=cols[i%5];p.style.animationDuration=(2.2+Math.random()*2)+"s";p.style.animationDelay=Math.random()*.6+"s";p.style.transform=`rotate(${Math.random()*360}deg)`;c.appendChild(p)}
+ setTimeout(()=>c.innerHTML="",5000)}
 function hitFx(side,dmg){const f=$(side?"f1":"f0");f.classList.remove("shake");f.offsetWidth;f.classList.add("shake");const d=document.createElement("div");d.className="dmg";d.textContent="-"+dmg;const r=f.getBoundingClientRect();d.style.left=(side?r.right-90:r.left+50)+"px";d.style.top=(r.top+20)+"px";$("bt").appendChild(d);setTimeout(()=>d.remove(),1200);sfx.hit()}
 $("opts").onclick=e=>{const b=e.target.closest("[data-o]");if(!b||!B||!B.cur||B.picked>=0)return;B.picked=+b.dataset.o;b.classList.add("pick");
  for(const x of $("opts").children)if(x!==b)x.disabled=true;
@@ -718,12 +791,16 @@ function showVS(){const v=$("vs");v.classList.remove("hide");for(const el of v.q
 function endBattle(m){
  if(!B||B.over)return;B.over=true;clearInterval(fuseT);
  const win=m.winner===ME.id,draw=m.winner===null;
- if(m.ko){announce("K.O.",1500);sfx.ko()}
+ $("verdict").classList.add("hide");$("rsum").classList.add("hide");
+ const wnN=m.winner===B.me.id?B.me.nick:m.winner===B.opp.id?B.opp.nick:null;
+ if(m.ko){announce("K.O.",1500);sfx.ko();say("K.O.!")}
+ setTimeout(()=>{if(B.spec||win){applause(2.6);confetti()}else if(!draw)buzzer();
+  say(B.spec?(wnN?spoken(wnN)+" wins!":"It's a draw!"):draw?"It's a draw!":win?"You win! Flawless!".replace(" Flawless!",m.hp[B.k]>=100?" Flawless!":""):"You lose. Try again!")},m.ko?1500:400);
  setTimeout(()=>{
   if(B.spec){const wn=m.winner===B.me.id?B.me.nick:m.winner===B.opp.id?B.opp.nick:null;
-   $("enT").textContent=wn?wn.toUpperCase()+" WINS":"DRAW";$("enT").style.color="#ffd27a";$("enS").textContent=m.ko?"By knock-out!":"After the Final Stage";}
+   $("enT").textContent=wn?wn.toUpperCase()+" WINS":"DRAW";$("enT").style.color="#ffd27a";$("enS").textContent=m.ko?"By knock-out!":"After the Final Round";}
   else{$("enT").textContent=draw?"DRAW":win?"YOU WIN":"YOU LOSE";$("enT").style.color=draw?"#ffd27a":win?"var(--win)":"var(--bad)";
-  $("enS").textContent=m.ko?(win?"Knock-out! "+B.opp.nick+" is down.":"You got knocked out."):"After the Final Stage";}
+  $("enS").textContent=m.ko?(win?"Knock-out! "+B.opp.nick+" is down.":"You got knocked out."):"After the Final Round";}
   const s=m.stats,mine=s[B.k],th=s[1-B.k];
   $("enC").innerHTML=`<div><span class="sm mut">${esc(B.me.nick)}</span><b>${mine.correct} correct</b><span class="sm mut">${mine.avg?(mine.avg/1000).toFixed(1)+"s average":"–"}</span></div><div><span class="sm mut">${esc(B.opp.nick)}</span><b>${th.correct} correct</b><span class="sm mut">${th.avg?(th.avg/1000).toFixed(1)+"s average":"–"}</span></div>`;
   $("enP").textContent=B.ranked===false?"Practice: no points":"";
@@ -761,7 +838,7 @@ async function renderMe(){
  else{try{h=(await api("/history")).rows.map(r=>{const meA=r.a===ME.id;const res=r.winner==null?"Draw":r.winner===ME.id?"Won":"Lost";return[meA?r.nb:r.na,res+(r.ko?" (K.O.)":""),null]})}catch(e){}}
  $("hist").innerHTML=h.length?h.map(x=>`<div class="hi"><span>vs <b>${esc(x[0])}</b></span><span class="mut">${esc(x[1])}${x[2]!=null?" · +"+x[2]:""}</span></div>`).join(""):`<p class="mut">No battles yet. Go to the Arena and pick a fight.</p>`;
  {const fN=INFO.free??1;$("freeRule").textContent=fN===0?"Battles are free and unlimited right now.":`You get ${fN} free battle${fN===1?"":"s"} every day.`+(salesOn()?" Extra battles can be bought with the Buy button.":"")}
- $("perRule").innerHTML=`3 stages of ${INFO.per??5} questions (easy, medium, hard). You have <b>5 seconds</b> for each one.`;
+ $("perRule").innerHTML=`3 rounds of ${INFO.per??5} questions (easy, medium, hard). You have <b>5 seconds</b> for each one.`;
  const cpR=INFO.best??7;$("capRule").hidden=false;$("capRule").innerHTML=`<b>Fair play:</b> your weekly score is your <b>best ${cpR} battles</b> of the week. Play more to replace a bad result. Ties go to the player with fewer battles.`;
  const wb=INFO.winbonus??3;$("bnRule").hidden=!wb;$("bnRule").innerHTML=`<b>Win bonus:</b> every ${wb} wins earns you 1 free game.`;
  $("admin").classList.toggle("hide",!ME.admin);if(ME.admin)renderAdmin();
