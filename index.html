@@ -199,6 +199,11 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
   <h4>Questions per round</h4>
   <div class="sm mut">Each battle has 3 rounds. Fewer questions = shorter battles; hits get stronger so knock-outs stay exciting. 3 to 10.</div>
   <div class="row2"><input id="aPer" inputmode="numeric" placeholder="e.g. 5"><button class="btn ghost" id="aPerS">Save</button></div>
+  <h4>Fair play</h4>
+  <div class="sm mut">Battles against the same opponent that count toward the weekly prize (per week). 0 = no limit.</div>
+  <div class="row2"><input id="aPair" inputmode="numeric" placeholder="e.g. 2"><button class="btn ghost" id="aPairS">Save</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><b class="sm">Suspicious pairs this week</b><button class="pill" id="aFlR">Check</button></div>
+  <div id="aFlags" class="sm"></div>
   <h4>Free battles & selling</h4>
   <div class="sm mut">Free battles each player gets per day (0 = unlimited).</div>
   <div class="row2"><input id="aFr" inputmode="numeric" placeholder="e.g. 3"><button class="btn ghost" id="aFrS">Save</button></div>
@@ -863,7 +868,7 @@ function onB(m){
  if(m.t==="end")endBattle(m);
  if(m.t==="points"&&B&&!B.spec){const p=m.pts[ME.id];if(m.week&&m.week[ME.id])ME.week=m.week[ME.id];
   const cnt=!m.counted||m.counted[ME.id]!==false;const wk=ME.week||{};
-  if(p!=null)$("enP").innerHTML=`+${p} point${p===1?"":"s"}`+(m.bonus&&m.bonus[ME.id]?" · +1 FREE GAME (win bonus)":"")+`<br><span class="sm mut" style="font-weight:600">${cnt?`In your best ${wk.best||INFO.best||7} this week.`:`Not in your best ${wk.best||INFO.best||7} this week (your top battles scored higher).`} Week total: ${+wk.pts||0} pts</span>`;}
+  if(p!=null)$("enP").innerHTML=`+${p} point${p===1?"":"s"}`+(m.bonus&&m.bonus[ME.id]?" · +1 FREE GAME (win bonus)":"")+`<br><span class="sm mut" style="font-weight:600">${cnt?`In your best ${wk.best||INFO.best||7} this week.`:(m.why&&m.why[ME.id]==="pair")?`Doesn't count for the weekly prize: you've already had ${m.pair} prize battles against ${esc(B.opp.nick)} this week. Battle someone new!`:`Not in your best ${wk.best||INFO.best||7} this week (your top battles scored higher).`} Week total: ${+wk.pts||0} pts</span>`;}
 }
 let vT=null;
 function verdict(kind,r){const v=$("verdict");v.className=kind;v.querySelector(".vi").innerHTML=ICO[kind];
@@ -952,7 +957,7 @@ async function renderMe(){
  $("hist").innerHTML=h.length?h.map(x=>`<div class="hi"><span>vs <b>${esc(x[0])}</b></span><span class="mut">${esc(x[1])}${x[2]!=null?" · +"+x[2]:""}</span></div>`).join(""):`<p class="mut">No battles yet. Go to the Arena and pick a fight.</p>`;
  {const fN=INFO.free??1;$("freeRule").textContent=fN===0?"Battles are free and unlimited right now.":`You get ${fN} free battle${fN===1?"":"s"} every day.`+(salesOn()?" Extra battles can be bought with the Buy button.":"")}
  $("perRule").innerHTML=`3 rounds of ${INFO.per??5} questions (easy, medium, hard). You have <b>${GAME.QMS/1000} seconds</b> for each one.`;
- const cpR=INFO.best??7;$("capRule").hidden=false;$("capRule").innerHTML=`<b>Fair play:</b> your weekly score is your <b>best ${cpR} battles</b> of the week. Play more to replace a bad result. Ties go to the player with fewer battles.`;
+ const cpR=INFO.best??7,pr=INFO.pair??2;$("capRule").hidden=false;$("capRule").innerHTML=`<b>Fair play:</b> your weekly score is your <b>best ${cpR} battles</b> of the week. Play more to replace a bad result. Ties go to the player with fewer battles.`+(pr?` Only <b>${pr} battles against the same opponent</b> count each week, so battle lots of different people.`:"");
  const wb=INFO.winbonus??3;$("bnRule").hidden=!wb;$("bnRule").innerHTML=`<b>Win bonus:</b> every ${wb} wins earns you 1 free game.`;
  $("admin").classList.toggle("hide",!ME.admin);if(ME.admin)renderAdmin();
 }
@@ -989,6 +994,16 @@ $("aSnd").onclick=e=>{const b=e.target.closest("[data-snd]");if(!b)return;const 
 $("aInv").onclick=e=>{const b=e.target.closest("[data-inv]");if(!b)return;const on=b.dataset.inv==="1";
  if(DEMO){INV=on;invUI();return toast(on?"Demo: you're invisible":"Demo: you're visible")}
  lsend({t:"invis",on});toast(on?"You're invisible now":"You're visible again")};
+$("aPairS").onclick=async()=>{const n=+$("aPair").value;if(!(n>=0))return toast("Enter a number");
+ if(DEMO){INFO.pair=n;renderMe();return toast("Demo: saved")}
+ try{await api("/admin/pair",{n});INFO=await api("/info");renderMe();toast(n?`Saved: ${n} battles per opponent count each week`:"Same-opponent limit off")}catch(x){toast(x.message)}};
+async function loadFlags(){let rows=[];
+ if(DEMO)rows=[{nx:"AdaQueen",ny:"Chidi_K",px:"080••••••11",py:"080••••••12",n:9,wx:9,wy:0,fl:7,zero:5}];
+ else{try{rows=(await api("/admin/flags")).rows}catch(e){$("aFlags").textContent=e.message;return}}
+ $("aFlags").innerHTML=rows.length?rows.map(r=>{const warn=(r.wx>=r.n-1||r.wy>=r.n-1)&&r.n>=5||r.fl>=4||r.zero>=3;
+  return `<div class="hi" style="${warn?"background:#3a1420;border-radius:10px;padding:10px 8px":""}"><span><b>${esc(r.nx)}</b> vs <b>${esc(r.ny)}</b><br><span class="mut">${+r.n} battles · ${esc(r.nx)} won ${+r.wx}, ${esc(r.ny)} won ${+r.wy} · ${+r.fl} flawless · ${+r.zero} with 0 correct<br>${esc(r.px)} / ${esc(r.py)}</span></span>${warn?'<span class="pill b">Check</span>':""}</div>`}).join("")+(DEMO?'<p class="mut">Sample data (demo)</p>':"")
+ :`<p class="mut" style="margin:4px 0">No pair has battled 4+ times this week.</p>`}
+$("aFlR").onclick=loadFlags;
 function saleBtns(){for(const b of $("aSale").children){const on=(b.dataset.sale==="1")===salesOn();b.style.outline=on?"2px solid var(--fire2)":"none";b.style.opacity=on?1:.5}}
 $("aSale").onclick=async e=>{const b=e.target.closest("[data-sale]");if(!b)return;const on=b.dataset.sale==="1";
  if(DEMO){INFO.sales=on;saleBtns();renderLobbyTop();priceLine();return toast(on?"Demo: selling ON":"Demo: selling OFF")}
@@ -1012,7 +1027,7 @@ $("aBs").onclick=async()=>{const n=+$("aBn").value;if(!(n>=0))return toast("Ente
  try{await api("/admin/winbonus",{every:n});INFO=await api("/info");toast(n?`Saved: 1 free game every ${n} wins`:"Win bonus turned off");renderMe()}catch(x){toast(x.message)}};
 async function renderAdmin(){
  pkRows=(INFO.packs||[]).map(p=>({n:p.n,price:p.price}));drawPk();
- $("aFr").value=INFO.free??1;saleBtns();invUI();$("aPer").value=INFO.per??5;
+ $("aFr").value=INFO.free??1;saleBtns();invUI();$("aPair").value=INFO.pair??2;loadFlags();$("aPer").value=INFO.per??5;
  $("aBn").value=INFO.winbonus??3;$("aCp").value=INFO.best??7;loadLive();loadWinners();renderControl();
  if(DEMO){$("aStats").textContent="Demo: the admin tools below show sample data until the server is connected.";$("aPend").textContent="No requests.";return}
  try{const s=await api("/admin/stats");$("aStats").innerHTML=`${s.players} players · ${s.matches} battles · ₦${(+s.revenue).toLocaleString()} from ${s.sales} payments · Questions: ${s.questions.map(q=>`L${q.lvl}: ${q.n}`).join(", ")}`;
