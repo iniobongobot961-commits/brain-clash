@@ -138,7 +138,7 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
  <div class="seg"><button id="rkW" aria-pressed="true">This week</button><button id="rkA" aria-pressed="false">All time</button></div>
  <div id="prizeT" class="sponsor hide" style="margin:0 0 12px"></div>
  <div id="rlist"></div>
- <div class="card sm mut" style="margin-top:16px">Points: win = 3 + bonus for health left (up to 5). Draw = 2. Loss = 1 for showing up. The weekly board resets every Monday.</div>
+ <div class="card sm mut" style="margin-top:16px">Points: win = 3 + bonus for health left (up to 5). Draw = 2. Loss = 1 for showing up. <b>This week</b> = each player's best <span id="bestN">7</span> battles. Ties go to the player with fewer battles. Resets every Monday.</div>
 </section>
 
 <style>
@@ -187,9 +187,9 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
   <div class="sm mut">What players pay for extra games. Up to 6 options.</div>
   <div id="aPk"></div>
   <div class="row2"><button class="btn ghost" id="aPkAdd">+ Add option</button><button class="btn ghost" id="aPkS">Save prices</button></div>
-  <h4>Daily prize-battle limit</h4>
-  <div class="sm mut">Only each player's first this-many battles per day count toward the weekly prize board. Put 0 for no limit.</div>
-  <div class="row2"><input id="aCp" inputmode="numeric" placeholder="e.g. 10"><button class="btn ghost" id="aCs">Save limit</button></div>
+  <h4>Battles that count each week</h4>
+  <div class="sm mut">Each player's weekly score = their best this-many battles of the week. 7 means a free player who plays daily can reach the top.</div>
+  <div class="row2"><input id="aCp" inputmode="numeric" placeholder="e.g. 7"><button class="btn ghost" id="aCs">Save</button></div>
   <h4>Win bonus</h4>
   <div class="sm mut">Every winner gets 1 free game after this many wins. Put 0 to turn it off.</div>
   <div class="row2"><input id="aBn" inputmode="numeric" placeholder="e.g. 3"><button class="btn ghost" id="aBs">Save bonus</button></div>
@@ -490,7 +490,7 @@ async function api(path,body){
 }
 // Demo world
 const BOTS=["AdaQueen","Chidi_K","Tunde4Real","Uyo_Lion","Ekaette_B","Musa_Brain","Ngozi99","Emeka_Ace","Blessing_O","Kunle_Fast"].map((n,i)=>({id:1000+i,nick:n,wins:5+((i*7)%23),losses:3+((i*5)%11),pts:20+((i*37)%90),s:i===3||i===7?"battle":"free",bot:1,skill:[.82,.74,.68,.6,.55,.78,.7,.64,.58,.72][i]}));
-const demo={me(){const d=store.get("demo_me",null);if(!d)return null;if(d.tday!==lagosDay())d.today=0;if(d.free_day!==lagosDay())d.free=true;else d.free=false;return d},
+const demo={me(){const d=store.get("demo_me",null);if(!d)return null;{const bN=INFO.best??7,s=(d.wks||[]).slice().sort((a,b)=>b-a);d.week={pts:s.slice(0,bN).reduce((a,b)=>a+b,0),played:s.length,best:bN}}if(d.free_day!==lagosDay())d.free=true;else d.free=false;return d},
  save(d){store.set("demo_me",d)},
  charge(){const d=this.me();if(d.free_day!==lagosDay())d.free_day=lagosDay();else if(d.credits>0)d.credits--;else return false;this.save(d);return true},
  can(){const d=this.me();return d.free_day!==lagosDay()||d.credits>0}};
@@ -530,8 +530,8 @@ function renderLobbyTop(){
  $("balT").textContent=balText();
  $("freeT").textContent=ME.free?"Free battle ready":"Free battle used today";
  $("freeS").textContent=ME.free?"Your first battle today costs nothing":"Comes back tomorrow. Or buy games to keep battling.";
- const cap=INFO.daycap??10,n=ME.today||0;
- $("capT").textContent=cap?(n>=cap?`Prize battles today: ${cap}/${cap}. More battles today are just for fun.`:`Prize battles today: ${n}/${cap}`):"";
+ const bn7=INFO.best??7,wk=ME.week||{pts:0,played:0};
+ $("capT").textContent=`Your week: ${+wk.pts} pt${wk.pts==1?"":"s"} (best ${bn7} of ${+wk.played} battle${wk.played===1?"":"s"})`;
  const sp=INFO.sponsor||{};
  const show=!!(sp.prize||sp.name)||DEMO;
  const spHTML=DEMO&&!sp.prize?`<b>This week's prize:</b> ₦5,000 airtime for the No. 1 player <span class="sm mut">· sponsored by Your Business Here (sample)</span>`:`<b>This week's prize:</b> ${esc(sp.prize)}${sp.name?` <span class="sm mut">· sponsored by ${esc(sp.name)}</span>`:""}${sp.note?`<div class="sm mut">${esc(sp.note)}</div>`:""}`;
@@ -688,9 +688,9 @@ function onB(m){
   hp(m.hp);$("b0l").textContent=r.ok?`+${r.dmg} HIT`:(r.c===-1?"TOO SLOW":"MISSED");$("b1l").textContent=o.ok?`+${o.dmg} HIT`:(o.c===-1?"TOO SLOW":"MISSED")}
  if(m.t==="left"){toast((m.k===B.k?"You":B.opp.nick)+" left the battle")}
  if(m.t==="end")endBattle(m);
- if(m.t==="points"&&B&&!B.spec){const p=m.pts[ME.id];if(m.today&&m.today[ME.id]!=null)ME.today=m.today[ME.id];
-  const cnt=!m.counted||m.counted[ME.id]!==false;
-  if(p!=null)$("enP").innerHTML=(cnt?`+${p} points`:`+${p} all-time points<br><span class="sm mut" style="font-weight:600">You've played your ${m.cap} prize battles today, so this one doesn't count for the weekly prize.</span>`)+(m.bonus&&m.bonus[ME.id]?" · +1 FREE GAME (win bonus)":"");}
+ if(m.t==="points"&&B&&!B.spec){const p=m.pts[ME.id];if(m.week&&m.week[ME.id])ME.week=m.week[ME.id];
+  const cnt=!m.counted||m.counted[ME.id]!==false;const wk=ME.week||{};
+  if(p!=null)$("enP").innerHTML=`+${p} point${p===1?"":"s"}`+(m.bonus&&m.bonus[ME.id]?" · +1 FREE GAME (win bonus)":"")+`<br><span class="sm mut" style="font-weight:600">${cnt?`In your best ${wk.best||INFO.best||7} this week.`:`Not in your best ${wk.best||INFO.best||7} this week (your top battles scored higher).`} Week total: ${+wk.pts||0} pts</span>`;}
 }
 function hitFx(side,dmg){const f=$(side?"f1":"f0");f.classList.remove("shake");f.offsetWidth;f.classList.add("shake");const d=document.createElement("div");d.className="dmg";d.textContent="-"+dmg;const r=f.getBoundingClientRect();d.style.left=(side?r.right-90:r.left+50)+"px";d.style.top=(r.top+20)+"px";$("bt").appendChild(d);setTimeout(()=>d.remove(),1200);sfx.hit()}
 $("opts").onclick=e=>{const b=e.target.closest("[data-o]");if(!b||!B||!B.cur||B.picked>=0)return;B.picked=+b.dataset.o;b.classList.add("pick");
@@ -712,7 +712,7 @@ function endBattle(m){
   const s=m.stats,mine=s[B.k],th=s[1-B.k];
   $("enC").innerHTML=`<div><span class="sm mut">${esc(B.me.nick)}</span><b>${mine.correct} correct</b><span class="sm mut">${mine.avg?(mine.avg/1000).toFixed(1)+"s average":"–"}</span></div><div><span class="sm mut">${esc(B.opp.nick)}</span><b>${th.correct} correct</b><span class="sm mut">${th.avg?(th.avg/1000).toFixed(1)+"s average":"–"}</span></div>`;
   $("enP").textContent=B.ranked===false?"Practice: no points":"";
-  if(DEMO&&B.ranked&&!B.spec){const d=demo.me();const pts=draw?2:win?3+Math.floor(m.hp[B.k]/20):1;d[draw?"draws":win?"wins":"losses"]++;d.pts+=pts;if(d.tday!==lagosDay()){d.tday=lagosDay();d.today=0}d.today=(d.today||0)+1;const capD=INFO.daycap??10,cntD=!capD||d.today<=capD;let bn=false;if(win&&(INFO.winbonus||3)>0&&d.wins%(INFO.winbonus||3)===0){d.credits++;bn=true}d.hist=[{opp:B.opp.nick,res:draw?"Draw":win?"Won":"Lost",pts,ko:m.ko,t:Date.now()},...(d.hist||[])].slice(0,20);demo.save(d);ME=demo.me();$("enP").innerHTML=(cntD?`+${pts} points`:`+${pts} all-time points<br><span class="sm mut" style="font-weight:600">You've played your ${capD} prize battles today, so this one doesn't count for the weekly prize.</span>`)+(bn?" · +1 FREE GAME (win bonus)":"")}
+  if(DEMO&&B.ranked&&!B.spec){const d=demo.me();const pts=draw?2:win?3+Math.floor(m.hp[B.k]/20):1;d[draw?"draws":win?"wins":"losses"]++;d.pts+=pts;const bN=INFO.best??7;d.wks=(d.wks||[]).concat([pts]);const srt=d.wks.slice().sort((a,b)=>b-a);const cntD=srt.indexOf(pts)<bN;let bn=false;if(win&&(INFO.winbonus||3)>0&&d.wins%(INFO.winbonus||3)===0){d.credits++;bn=true}d.hist=[{opp:B.opp.nick,res:draw?"Draw":win?"Won":"Lost",pts,ko:m.ko,t:Date.now()},...(d.hist||[])].slice(0,20);demo.save(d);ME=demo.me();$("enP").innerHTML=`+${pts} point${pts===1?"":"s"}`+(bn?" · +1 FREE GAME (win bonus)":"")+`<br><span class="sm mut" style="font-weight:600">${cntD?`In your best ${bN} this week.`:`Not in your best ${bN} this week (your top battles scored higher).`} Week total: ${ME.week.pts} pts</span>`}
   $("endS").classList.remove("hide");
  },m.ko?1400:300);
 }
@@ -727,9 +727,9 @@ $("bSnd").onclick=()=>{SND=SND?0:1;store.set("snd",SND);$("bSnd").textContent="S
 // ---------- leaderboard ----------
 let rkAll=false;
 async function renderRanks(){
- $("rkW").setAttribute("aria-pressed",!rkAll);$("rkA").setAttribute("aria-pressed",rkAll);
+ $("bestN").textContent=INFO.best??7;$("rkW").setAttribute("aria-pressed",!rkAll);$("rkA").setAttribute("aria-pressed",rkAll);
  let rows=[];
- if(DEMO){const d=demo.me();rows=[...BOTS.map(b=>({id:b.id,nick:b.nick,pts:rkAll?b.pts*3:b.pts,wins:b.wins})),{id:1,nick:d.nick,pts:d.pts,wins:d.wins,img:d.img}].sort((a,b)=>b.pts-a.pts)}
+ if(DEMO){const d=demo.me();rows=[...BOTS.map(b=>({id:b.id,nick:b.nick,pts:rkAll?b.pts*3:b.pts,wins:b.wins})),{id:1,nick:d.nick,pts:rkAll?d.pts:(d.week?d.week.pts:0),wins:d.wins,img:d.img}].sort((a,b)=>b.pts-a.pts)}
  else{try{rows=(await api("/board"+(rkAll?"?w=all":""))).rows}catch(e){$("rlist").innerHTML=`<div class="empty">${esc(e.message)}</div>`;return}}
  if(!rows.length){$("rlist").innerHTML=`<div class="empty">No battles yet this week. Be the first on the board!</div>`;return}
  $("rlist").innerHTML=rows.map((r,i)=>`<div class="rk t${i+1}"><span class="num">${i+1}</span><div class="av" data-i="${i}"></div><span class="n">${esc(r.nick)}${r.id===ME.id?' <span class="sm mut">(you)</span>':""}</span><span class="p">${+r.pts} pts</span></div>`).join("");
@@ -745,7 +745,7 @@ async function renderMe(){
  if(DEMO)h=(ME.hist||[]).map(x=>[x.opp,x.res+(x.ko?" (K.O.)":""),x.pts]);
  else{try{h=(await api("/history")).rows.map(r=>{const meA=r.a===ME.id;const res=r.winner==null?"Draw":r.winner===ME.id?"Won":"Lost";return[meA?r.nb:r.na,res+(r.ko?" (K.O.)":""),null]})}catch(e){}}
  $("hist").innerHTML=h.length?h.map(x=>`<div class="hi"><span>vs <b>${esc(x[0])}</b></span><span class="mut">${esc(x[1])}${x[2]!=null?" · +"+x[2]:""}</span></div>`).join(""):`<p class="mut">No battles yet. Go to the Arena and pick a fight.</p>`;
- const cpR=INFO.daycap??10;$("capRule").hidden=!cpR;$("capRule").innerHTML=`<b>Fair play:</b> only your first ${cpR} battles each day count toward the weekly prize board. You can keep playing after that just for fun.`;
+ const cpR=INFO.best??7;$("capRule").hidden=false;$("capRule").innerHTML=`<b>Fair play:</b> your weekly score is your <b>best ${cpR} battles</b> of the week. Play more to replace a bad result. Ties go to the player with fewer battles.`;
  const wb=INFO.winbonus??3;$("bnRule").hidden=!wb;$("bnRule").innerHTML=`<b>Win bonus:</b> every ${wb} wins earns you 1 free game.`;
  $("admin").classList.toggle("hide",!ME.admin);if(ME.admin)renderAdmin();
 }
@@ -780,13 +780,13 @@ $("aPkS").onclick=async()=>{const rows=pkRows.filter(p=>p.n||p.price);
  if(!rows.length||rows.some(p=>!(p.n>=1&&p.n<=100&&p.price>=100)))return toast("Each option needs 1–100 games and a price of at least ₦100");
  if(DEMO){INFO.packs=rows.map(p=>({id:"p"+p.n+"_"+p.price,n:p.n,price:p.price,label:p.n+" game"+(p.n===1?"":"s")})).sort((a,b)=>a.n-b.n);pkRows=INFO.packs.map(p=>({n:p.n,price:p.price}));drawPk();priceLine();return toast("Demo: prices saved")}
  try{const r=await api("/admin/packs",{packs:rows});INFO.packs=r.packs;pkRows=r.packs.map(p=>({n:p.n,price:p.price}));drawPk();priceLine();toast("Prices saved. Players see them next time they open Buy.")}catch(x){toast(x.message)}};
-$("aCs").onclick=async()=>{const n=+$("aCp").value;if(!(n>=0))return toast("Enter a number");if(DEMO){INFO.daycap=n;renderLobbyTop();return toast("Demo: limit set")}
- try{await api("/admin/daycap",{n});INFO=await api("/info");renderLobbyTop();toast(n?`Saved: first ${n} battles a day count for prizes`:"Daily limit turned off")}catch(x){toast(x.message)}};
+$("aCs").onclick=async()=>{const n=+$("aCp").value;if(!(n>=1))return toast("Enter a number from 1");if(DEMO){INFO.best=n;ME=demo.me();renderLobbyTop();renderMe();return toast("Demo: saved")}
+ try{await api("/admin/best",{n});INFO=await api("/info");const r=await api("/me");ME=r.me;renderLobbyTop();renderMe();toast(`Saved: best ${n} battles count each week`)}catch(x){toast(x.message)}};
 $("aBs").onclick=async()=>{const n=+$("aBn").value;if(!(n>=0))return toast("Enter a number");if(DEMO){INFO.winbonus=n;renderMe();return toast("Demo: bonus set")}
  try{await api("/admin/winbonus",{every:n});INFO=await api("/info");toast(n?`Saved: 1 free game every ${n} wins`:"Win bonus turned off");renderMe()}catch(x){toast(x.message)}};
 async function renderAdmin(){
  pkRows=(INFO.packs||[]).map(p=>({n:p.n,price:p.price}));drawPk();
- $("aBn").value=INFO.winbonus??3;$("aCp").value=INFO.daycap??10;loadLive();loadWinners();renderControl();
+ $("aBn").value=INFO.winbonus??3;$("aCp").value=INFO.best??7;loadLive();loadWinners();renderControl();
  if(DEMO){$("aStats").textContent="Demo: the admin tools below show sample data until the server is connected.";$("aPend").textContent="No requests.";return}
  try{const s=await api("/admin/stats");$("aStats").innerHTML=`${s.players} players · ${s.matches} battles · ₦${(+s.revenue).toLocaleString()} from ${s.sales} payments · Questions: ${s.questions.map(q=>`L${q.lvl}: ${q.n}`).join(", ")}`;
   $("aSpN").value=s.sponsor.name||"";$("aSpP").value=s.sponsor.prize||"";$("aSpT").value=s.sponsor.note||"";
