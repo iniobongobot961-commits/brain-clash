@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Archivo:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: arcade announcer — short, loud, hype. IDEA: a fighting-game cabinet: select screen, VS splash, health bars, K.O.
-   PICTURE: the battle itself — two fighters' health bars and the 5-second fuse. COLOUR and TYPE: plum-black arena, fire orange for you,
+   PICTURE: the battle itself — two fighters' health bars and the 7-second fuse. COLOUR and TYPE: plum-black arena, fire orange for you,
    electric blue for the opponent, green for correct; TV-studio battle screen in Barlow Condensed for announcer words, Archivo for reading. LAYOUT: phone-first, bottom tabs, full-screen battle. */
 :root{color-scheme:dark;--disp:"Barlow Condensed","Oswald","Arial Narrow",Impact,sans-serif;--bg:#140c12;--pan:#211520;--pan2:#2b1b29;--line:#3b2636;--ink:#fff4ec;--mut:#c2a8b6;--fire:#ff4d1f;--fire2:#ff9a1f;--blue:#2f8cff;--win:#2ee07f;--bad:#ff3355}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -52,7 +52,7 @@ label{display:block;font-weight:700;font-size:14px;margin:0 0 6px;color:var(--mu
 <section id="reg" class="hide">
  <div class="wrap">
   <h1 class="logo dsp">BRAIN<br>CLASH</h1>
-  <div class="tag">5 seconds. One question. Knock them out.</div>
+  <div class="tag">7 seconds. One question. Knock them out.</div>
   <div class="sw"><button id="rgA" aria-pressed="true">New player</button><button id="rgB" aria-pressed="false">Sign in</button></div>
   <form id="fReg" class="card">
    <div class="ph"><div class="av" id="rPrev">+</div><div><label for="rPic" style="margin:0">Photo (optional)</label><input type="file" id="rPic" accept="image/*" style="min-height:0;padding:8px;border:0;background:none"></div></div>
@@ -165,7 +165,7 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
  <div class="sec"><h3>Recent battles</h3><div id="hist" class="card" style="padding:4px 16px"></div></div>
  <div class="sec"><h3>How to play</h3><div class="card"><ul class="rules" style="margin:0;padding-left:20px">
   <li>Pick an online player and challenge them. If they accept, the battle starts.</li>
-  <li id="perRule">3 rounds of 5 questions. You have <b>5 seconds</b> for each one.</li>
+  <li id="perRule">3 rounds of 5 questions. You have <b>7 seconds</b> for each one.</li>
   <li>Every right answer hits your opponent. Faster answers hit harder, and later rounds hit harder still.</li>
   <li>Health reaches zero = <b>K.O.</b> Otherwise, most health left after the Final Round wins.</li>
   <li id="freeRule">Each battle uses 1 game for each player. Your first battle each day is free.</li>
@@ -183,6 +183,12 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
   <h4>Winners</h4>
   <div class="seg" style="margin:0"><button id="awT" aria-pressed="true">This week</button><button id="awL" aria-pressed="false">Last week</button></div>
   <div id="aWin" class="sm"></div>
+  <h4>Sound test</h4>
+  <div class="sm mut">Tap to hear each game sound (turn your volume up).</div>
+  <div class="chips" id="aSnd" style="display:flex;flex-wrap:wrap;gap:8px">
+   <button class="pill" data-snd="walls">Brick walls</button><button class="pill" data-snd="correct">Correct</button><button class="pill" data-snd="wrong">Wrong</button><button class="pill" data-snd="slow">Too slow</button>
+   <button class="pill" data-snd="count">Countdown</button><button class="pill" data-snd="hit">Hit</button><button class="pill" data-snd="applause">Round won</button><button class="pill" data-snd="buzzer">Round lost</button><button class="pill" data-snd="ko">K.O.</button><button class="pill" data-snd="voice">Announcer</button>
+  </div>
   <h4>Questions per round</h4>
   <div class="sm mut">Each battle has 3 rounds. Fewer questions = shorter battles; hits get stronger so knock-outs stay exciting. 3 to 10.</div>
   <div class="row2"><input id="aPer" inputmode="numeric" placeholder="e.g. 5"><button class="btn ghost" id="aPerS">Save</button></div>
@@ -262,12 +268,15 @@ nav.tabs svg{width:24px;height:24px}
 .ft.r .av{border-color:var(--blue)}
 .ft .nm{font-family:var(--disp);font-weight:700;font-size:17px;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
 .ft .lk{font-size:11px;font-weight:700;color:#c9a44c;height:14px;letter-spacing:.06em;text-transform:uppercase}
-.hpw{padding:6px 10px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.hp{height:12px;background:#0b0f1e;border:1px solid rgba(255,255,255,.18);border-radius:2px;overflow:hidden;position:relative}
-.hp::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(0,0,0,.6) calc(10% - 1px) 10%)}
+.hpw{padding:8px 10px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hp{height:24px;background:#0b0f1e;border:2px solid rgba(255,255,255,.35);border-radius:4px;overflow:hidden;position:relative;box-shadow:0 2px 10px rgba(0,0,0,.6)}
+.hp::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(0,0,0,.35) calc(10% - 1px) 10%),linear-gradient(180deg,rgba(255,255,255,.18),transparent 50%)}
 .hp i{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(180deg,#ffe0a3,var(--fire2) 50%,#c2410c);transition:width .6s cubic-bezier(.2,.8,.2,1)}
 .hp.r i{left:auto;right:0;background:linear-gradient(180deg,#bfe0ff,var(--blue) 50%,#1149a8)}
-.hp b{position:absolute;inset:0;display:grid;place-items:center;font-size:9px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000;z-index:1}
+.hp b{position:absolute;top:0;bottom:0;left:8px;display:flex;align-items:center;gap:4px;font-family:var(--disp);font-size:18px;font-weight:800;color:#fff;letter-spacing:.02em;z-index:1;
+ text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000;-webkit-text-stroke:.4px #000}
+.hp b::after{content:"HP";font-size:11px;opacity:.85;letter-spacing:.08em}
+.hp.r b{left:auto;right:8px;flex-direction:row-reverse}
 .mid{text-align:center;font-family:var(--disp);font-weight:700;font-size:14px;letter-spacing:.14em;color:#c9a44c;white-space:nowrap;text-transform:uppercase}
 .dmg{position:absolute;font-family:var(--disp);font-weight:800;font-size:30px;color:#ff4d5e;text-shadow:0 0 14px rgba(255,40,60,.8);animation:dmg 1.1s ease-out forwards;pointer-events:none;z-index:5}
 @keyframes dmg{from{transform:translateY(0) scale(.7);opacity:0}20%{transform:translateY(-4px) scale(1.1);opacity:1}to{transform:translateY(-40px) scale(1);opacity:0}}
@@ -395,7 +404,7 @@ nav.tabs svg{width:24px;height:24px}
 
 <script>
 // Brain Clash battle engine — the same rules run on the server (real matches) and in the app (demo + practice)
-const GAME={HP:100,PER:10,QMS:5000,REVEAL:2800,BREAK:6000,STAGES:[{label:"Round 1",lvl:1,mult:1},{label:"Round 2",lvl:2,mult:1.25},{label:"Final Round",lvl:3,mult:1.5}]};
+const GAME={HP:100,PER:10,QMS:7000,REVEAL:2800,BREAK:6000,STAGES:[{label:"Round 1",lvl:1,mult:1},{label:"Round 2",lvl:2,mult:1.25},{label:"Final Round",lvl:3,mult:1.5}]};
 function hitPower(ms,mult){return Math.round((3+5*Math.max(0,1-ms/GAME.QMS))*mult)}
 function shuffleQ(row){ // row: {q,o:[4],ans} -> options shuffled
   const idx=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
@@ -593,7 +602,29 @@ function buzzer(){tone(110,.55,"sawtooth",.12);setTimeout(()=>tone(82,.7,"sawtoo
 function say(t){if(!SND||!window.speechSynthesis||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.92;u.pitch=.35;u.volume=1;
  const v=speechSynthesis.getVoices().find(v=>/en[-_](GB|NG|US)/i.test(v.lang)&&/male|daniel|george|david|guy/i.test(v.name))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 const spoken=n=>String(n||"").replace(/_/g," ").replace(/(\d+)/g," $1 ");
-const sfx={tick:()=>tone(880,.06),ok:()=>{tone(660,.08,"triangle",.12);setTimeout(()=>tone(990,.14,"triangle",.12),80)},hit:()=>{tone(110,.25,"sawtooth",.15);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}},ko:()=>{tone(220,.3,"sawtooth",.15);setTimeout(()=>tone(150,.5,"sawtooth",.15),250)},vs:()=>tone(330,.4,"square",.06)};
+// ---- studio sound kit (generated live, no files) ----
+let BROWN=null;
+function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();return AC}
+function brownBuf(){if(BROWN)return BROWN;const b=AC.createBuffer(1,AC.sampleRate*1.2,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}return BROWN=b}
+function env(node,t,peak,att,dec){const g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+att+dec);node.connect(g);g.connect(AC.destination);return g}
+function noiseAt(t,dur,type,freq,peak,q){const s=AC.createBufferSource(),f=AC.createBiquadFilter();s.buffer=noiseBuf();s.loop=true;f.type=type;f.frequency.value=freq;if(q)f.Q.value=q;s.connect(f);env(f,t,peak,.003,dur);s.start(t);s.stop(t+dur+.05)}
+function oscAt(t,type,f0,f1,dur,peak,att=.005){const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);env(o,t,peak,att,dur);o.start(t);o.stop(t+dur+att+.05)}
+const SND_KIT={
+ wallGrind(){ac();const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=brownBuf();f.type="lowpass";f.frequency.setValueAtTime(220,t);f.frequency.linearRampToValueAtTime(520,t+.5);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.9,t+.45);g.gain.setValueAtTime(.9,t+.53);g.gain.exponentialRampToValueAtTime(.0001,t+.58);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t);s.stop(t+.6)},
+ wallSlam(){ac();const t=AC.currentTime;oscAt(t,"sine",120,32,.9,.9,.002);oscAt(t,"triangle",70,28,.6,.5,.002);noiseAt(t,.35,"lowpass",700,.8);noiseAt(t,.09,"highpass",2200,.45);
+  for(let i=0;i<16;i++){const tt=t+.08+Math.random()*.9;noiseAt(tt,.02+Math.random()*.03,"bandpass",2500+Math.random()*3500,.25*(1-(tt-t)/1.1),3)}
+  oscAt(t+.24,"sine",520,0,.7,.07);oscAt(t+.24,"sine",1310,0,.5,.04);oscAt(t+.24,"sine",1960,0,.35,.03)},
+ correct(){ac();const t=AC.currentTime;[1046.5,1318.5,1568,2093].forEach((f,i)=>{oscAt(t+i*.075,"sine",f,0,.7,.22,.004);oscAt(t+i*.075,"sine",f*2.01,0,.35,.06,.004)});noiseAt(t+.3,.5,"highpass",6000,.05)},
+ wrong(){ac();const t=AC.currentTime;[0,.22].forEach((d,i)=>{const o=AC.createOscillator(),f=AC.createBiquadFilter();o.type="square";o.frequency.value=i?118:146;f.type="lowpass";f.frequency.value=900;o.connect(f);env(f,t+d,.22,.01,i?.42:.16);o.start(t+d);o.stop(t+d+.5)})},
+ slow(){ac();const t=AC.currentTime;oscAt(t,"sawtooth",440,110,.55,.12);oscAt(t,"sine",220,55,.6,.15)},
+ tick(i){ac();const t=AC.currentTime;oscAt(t,"sine",i%2?1350:1750,0,.04,.18,.001);noiseAt(t,.015,"bandpass",3200,.18,4)},
+ beep(n){ac();const t=AC.currentTime;oscAt(t,"square",[0,1320,1100,880][n]||880,0,.12,.12,.003);oscAt(t,"sine",60,40,.25,.35,.003)},
+ hit(){ac();const t=AC.currentTime;oscAt(t,"sine",160,45,.3,.55,.002);noiseAt(t,.12,"lowpass",1400,.4);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}},
+ ko(){ac();const t=AC.currentTime;oscAt(t,"sine",90,25,1.6,1,.002);noiseAt(t,.6,"lowpass",500,.8);oscAt(t+.05,"sawtooth",220,55,1.2,.12)},
+};
+function play(n,a){if(!SND)return;try{SND_KIT[n](a)}catch(e){}}
+const sfx={tick:()=>tone(880,.06),ok:()=>{tone(660,.08,"triangle",.12);setTimeout(()=>tone(990,.14,"triangle",.12),80)},hit:()=>play("hit"),ko:()=>play("ko"),vs:()=>tone(330,.4,"square",.06)};
 
 // ---------- network ----------
 async function api(path,body){
@@ -730,7 +761,7 @@ function demoLobby(m){
  if(m.t==="decline"){}
 }
 $("pracB").onclick=()=>startBattle({mode:"bot",opp:{id:999,nick:"Bot_Oga",wins:0,losses:0,pts:0,skill:.66},ranked:false});
-$("shareB").onclick=async()=>{const d={title:"Brain Clash",text:"Fight me on Brain Clash: 5-second quiz battles!",url:location.href};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text+" "+d.url);toast("Link copied")}}catch(e){}};
+$("shareB").onclick=async()=>{const d={title:"Brain Clash",text:"Fight me on Brain Clash: 7-second quiz battles!",url:location.href};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text+" "+d.url);toast("Link copied")}}catch(e){}};
 
 // ---------- buying ----------
 function openBuy(){if(!salesOn())return toast("Game sales are paused. Enjoy your free battles!");
@@ -784,8 +815,11 @@ function reconnectMatch(o){if(!B||B.over)return;const ws=new WebSocket(API.repla
 function hp(h){const mine=h[B.k],theirs=h[1-B.k];const set=(el,v)=>{el.querySelector("i").style.width=v+"%";el.querySelector("b").textContent=v;el.classList.toggle("low",v>0&&v<=25)};set($("hp0"),mine);set($("hp1"),theirs)}
 function announce(html,ms=1100){const a=$("ann");a.querySelector("b").innerHTML=html;a.classList.remove("hide");const b=a.querySelector("b");b.style.animation="none";b.offsetWidth;b.style.animation="";clearTimeout(announce.t);announce.t=setTimeout(()=>a.classList.add("hide"),ms)}
 let fuseT=null;
-function fuse(ms){clearInterval(fuseT);const t0=Date.now(),C=$("fuseC"),N=$("fuseN"),F=$("fuse");let last=6;
- const step=()=>{const left=Math.max(0,ms-(Date.now()-t0));C.style.strokeDashoffset=276.5*(1-left/ms);C.style.stroke=left<2000?"#ff3355":"#ff9a1f";const s=Math.ceil(left/1000);N.textContent=s;F.classList.toggle("hot",left<2000);if(s<last&&s<=3&&s>0)sfx.tick();last=s;if(!left)clearInterval(fuseT)};
+function fuse(ms){clearInterval(fuseT);const t0=Date.now(),C=$("fuseC"),N=$("fuseN"),F=$("fuse");let last=Math.ceil(ms/1000)+1;
+ const step=()=>{const left=Math.max(0,ms-(Date.now()-t0));C.style.strokeDashoffset=282.7*(1-left/ms);C.style.stroke=left<3000?"#ff4d5e":"#f5c451";const s=Math.ceil(left/1000);N.textContent=s;F.classList.toggle("hot",left<3000);
+  if(s<last&&s>0&&B&&!B.syncing&&B.picked<0&&!B.spec){if(s<=3)play("beep",s);else play("tick",s)}
+  if(s<last&&s>0&&B&&B.spec&&s<=3)play("beep",s);
+  last=s;if(!left)clearInterval(fuseT)};
  step();fuseT=setInterval(step,100)}
 function onB(m){
  if(!B)return;
@@ -805,7 +839,7 @@ function onB(m){
  if(m.t==="locked"){const mine=m.k===B.k;$(mine?"b0l":"b1l").textContent=mine&&!B.spec?"LOCKED IN":"ANSWERED"}
  if(m.t==="res"){clearInterval(fuseT);const r=m.r[B.k],o=m.r[1-B.k];
   for(const b of $("opts").children){const i=+b.dataset.o;b.disabled=true;if(i===m.ans)b.classList.add("ok");else if(i===r.c&&!B.spec)b.classList.add("no");if(i===o.c&&o.c!==-1)b.classList.add("op");if(B.spec&&i===r.c&&r.c!==-1)b.classList.add("mp")}
-  if(!B.spec&&!B.syncing){if(r.ok)sfx.ok();verdict(r.ok?"ok":r.c===-1?"slow":"no",r)}
+  if(!B.spec&&!B.syncing){play(r.ok?"correct":r.c===-1?"slow":"wrong");verdict(r.ok?"ok":r.c===-1?"slow":"no",r)}else if(B.spec&&!B.syncing&&(r.ok||o.ok))play("correct");
   if(r.dmg)hitFx(1,r.dmg);if(o.dmg)setTimeout(()=>{hitFx(0,o.dmg);if(!B.spec){const f=$("flash");f.classList.remove("on");f.offsetWidth;f.classList.add("on")}},r.dmg?350:0);
   hp(m.hp);$("b0l").textContent=r.ok?`+${r.dmg} HIT`:(r.c===-1?"TOO SLOW":"MISSED");$("b1l").textContent=o.ok?`+${o.dmg} HIT`:(o.c===-1?"TOO SLOW":"MISSED")}
  if(m.t==="left"){toast((m.k===B.k?"You":B.opp.nick)+" left the battle")}
@@ -819,7 +853,7 @@ function verdict(kind,r){const v=$("verdict");v.className=kind;v.querySelector("
  v.querySelector("b").textContent=kind==="ok"?"CORRECT":kind==="no"?"WRONG":"TOO SLOW";
  v.querySelector("small").textContent=kind==="ok"?(r.streak>=3?`+${r.dmg} damage · ${r.streak} in a row`:`+${r.dmg} damage`):"";
  v.style.animation="none";v.offsetWidth;v.style.animation="";$("arena").classList.add("rev");clearTimeout(vT);vT=setTimeout(()=>{v.classList.add("hide");$("arena").classList.remove("rev")},2300);
- if(kind!=="ok")tone(kind==="no"?160:240,.25,"square",.07)}
+}
 function roundSummary(m){
  if(B.syncing)return;const P=[B.me,B.opp],ks=[B.k,1-B.k],wid=m.w;
  $("rsT").textContent="End of "+m.label;
@@ -843,7 +877,8 @@ $("opts").onclick=e=>{const b=e.target.closest("[data-o]");if(!b||!B||!B.cur||B.
 function showVS(){const v=$("vs");v.classList.remove("hide","go");v.offsetWidth;v.classList.add("go");
  for(const el of v.querySelectorAll(".wall,.vsx,.dust,.plate")){el.style.animation="none";el.offsetWidth;el.style.animation=""}
  $("vsChips").innerHTML=Array.from({length:16},()=>{const a=Math.random()*Math.PI*2,d=80+Math.random()*160;return `<i style="--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;animation-delay:${.53+Math.random()*.08}s"></i>`}).join("");
- setTimeout(()=>{if(B&&!B.syncing){boom();try{navigator.vibrate&&navigator.vibrate([60,30,40])}catch(e){}}},540);setTimeout(()=>{if(B)clip("vs")},900);
+ if(!B.syncing)play("wallGrind");
+ setTimeout(()=>{if(B&&!B.syncing){play("wallSlam");try{navigator.vibrate&&navigator.vibrate([80,40,50])}catch(e){}}},540);setTimeout(()=>{if(B)clip("vs")},900);
  setAv($("vs0"),B.me);setAv($("vs1"),B.opp);$("vs0n").textContent=B.me.nick;$("vs1n").textContent=B.opp.nick;
  const wins=id=>id===ME.id?(ME.wins||0):(online.find(x=>x.id===id)?.wins??"?");
  $("vs0r").textContent=`${wins(B.me.id)} wins`;$("vs1r").textContent=B.opp.id===999?"Practice bot":`${wins(B.opp.id)} wins`}
@@ -852,7 +887,7 @@ function endBattle(m){
  const win=m.winner===ME.id,draw=m.winner===null;
  $("verdict").classList.add("hide");$("rsum").classList.add("hide");
  const wnN=m.winner===B.me.id?B.me.nick:m.winner===B.opp.id?B.opp.nick:null;
- if(m.ko){announce("K.O.",1500);boom();sfx.ko();clip("ko")}
+ if(m.ko){announce("K.O.",1500);sfx.ko();clip("ko")}
  setTimeout(()=>{if(B.spec||win){applause(2.6);confetti()}else if(!draw)buzzer();
   clip(B.spec?(wnN?"winner":"draw"):draw?"draw":win?(m.hp[B.k]>=100?"flawless":"youwin"):"youlose")},m.ko?1500:400);
  setTimeout(()=>{
@@ -897,7 +932,7 @@ async function renderMe(){
  else{try{h=(await api("/history")).rows.map(r=>{const meA=r.a===ME.id;const res=r.winner==null?"Draw":r.winner===ME.id?"Won":"Lost";return[meA?r.nb:r.na,res+(r.ko?" (K.O.)":""),null]})}catch(e){}}
  $("hist").innerHTML=h.length?h.map(x=>`<div class="hi"><span>vs <b>${esc(x[0])}</b></span><span class="mut">${esc(x[1])}${x[2]!=null?" · +"+x[2]:""}</span></div>`).join(""):`<p class="mut">No battles yet. Go to the Arena and pick a fight.</p>`;
  {const fN=INFO.free??1;$("freeRule").textContent=fN===0?"Battles are free and unlimited right now.":`You get ${fN} free battle${fN===1?"":"s"} every day.`+(salesOn()?" Extra battles can be bought with the Buy button.":"")}
- $("perRule").innerHTML=`3 rounds of ${INFO.per??5} questions (easy, medium, hard). You have <b>5 seconds</b> for each one.`;
+ $("perRule").innerHTML=`3 rounds of ${INFO.per??5} questions (easy, medium, hard). You have <b>${GAME.QMS/1000} seconds</b> for each one.`;
  const cpR=INFO.best??7;$("capRule").hidden=false;$("capRule").innerHTML=`<b>Fair play:</b> your weekly score is your <b>best ${cpR} battles</b> of the week. Play more to replace a bad result. Ties go to the player with fewer battles.`;
  const wb=INFO.winbonus??3;$("bnRule").hidden=!wb;$("bnRule").innerHTML=`<b>Win bonus:</b> every ${wb} wins earns you 1 free game.`;
  $("admin").classList.toggle("hide",!ME.admin);if(ME.admin)renderAdmin();
@@ -926,6 +961,10 @@ $("aWin").onclick=async e=>{const b=e.target.closest("[data-pd]");if(!b)return;i
 $("aPerS").onclick=async()=>{const n=+$("aPer").value;if(!(n>=3&&n<=10))return toast("Enter a number from 3 to 10");
  if(DEMO){INFO.per=n;renderMe();return toast(`Demo: ${n} questions per stage`)}
  try{await api("/admin/per",{n});INFO=await api("/info");renderMe();toast(`Saved: ${n} questions per stage. New battles use it.`)}catch(x){toast(x.message)}};
+$("aSnd").onclick=e=>{const b=e.target.closest("[data-snd]");if(!b)return;const n=b.dataset.snd;if(!SND){SND=1;store.set("snd",1)}
+ if(n==="walls"){play("wallGrind");setTimeout(()=>play("wallSlam"),540)}
+ else if(n==="count"){let s=7;const go=()=>{if(s<=0)return;s<=3?play("beep",s):play("tick",s);s--;setTimeout(go,1000)};go()}
+ else if(n==="applause")applause(2.2);else if(n==="buzzer")buzzer();else if(n==="voice")clip("round1");else play(n)};
 function saleBtns(){for(const b of $("aSale").children){const on=(b.dataset.sale==="1")===salesOn();b.style.outline=on?"2px solid var(--fire2)":"none";b.style.opacity=on?1:.5}}
 $("aSale").onclick=async e=>{const b=e.target.closest("[data-sale]");if(!b)return;const on=b.dataset.sale==="1";
  if(DEMO){INFO.sales=on;saleBtns();renderLobbyTop();priceLine();return toast(on?"Demo: selling ON":"Demo: selling OFF")}
