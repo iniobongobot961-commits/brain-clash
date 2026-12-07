@@ -60,7 +60,7 @@ label{display:block;font-weight:700;font-size:14px;margin:0 0 6px;color:var(--mu
    <div><label for="rPhone">Phone number</label><input id="rPhone" required inputmode="tel" autocomplete="tel"></div>
    <div><label for="rNick">Player nickname</label><input id="rNick" required placeholder="e.g. Uyo_Lion" autocapitalize="off"></div>
    <button class="btn w dsp" type="submit">Enter the arena</button>
-   <div class="sm mut">You get 1 free battle every day. More battles are ₦400 each.</div>
+   <div class="sm mut" id="regPrice">You get 1 free battle every day. More battles are ₦400 each.</div>
   </form>
   <form id="fSign" class="card hide">
    <div><label for="sPhone">Phone number</label><input id="sPhone" required inputmode="tel"></div>
@@ -153,6 +153,9 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
 .adm h4{margin:4px 0 0;font-size:16px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .rules li{margin:6px 0}
+.pkr{display:grid;grid-template-columns:1fr 1.4fr 44px;gap:8px;align-items:end;margin-bottom:8px}
+.pkr label{font-size:12px;margin-bottom:4px}
+.pkr button{min-height:50px;border-radius:12px;background:var(--pan2);color:var(--bad);font-weight:800;font-size:20px}
 </style>
 <section class="view wrap hide" id="v-me">
  <div class="card" style="margin-top:8px">
@@ -180,6 +183,10 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
   <h4>Winners</h4>
   <div class="seg" style="margin:0"><button id="awT" aria-pressed="true">This week</button><button id="awL" aria-pressed="false">Last week</button></div>
   <div id="aWin" class="sm"></div>
+  <h4>Game prices</h4>
+  <div class="sm mut">What players pay for extra games. Up to 6 options.</div>
+  <div id="aPk"></div>
+  <div class="row2"><button class="btn ghost" id="aPkAdd">+ Add option</button><button class="btn ghost" id="aPkS">Save prices</button></div>
   <h4>Daily prize-battle limit</h4>
   <div class="sm mut">Only each player's first this-many battles per day count toward the weekly prize board. Put 0 for no limit.</div>
   <div class="row2"><input id="aCp" inputmode="numeric" placeholder="e.g. 10"><button class="btn ghost" id="aCs">Save limit</button></div>
@@ -507,7 +514,10 @@ function signOut(silent){tok="";store.set("tok","");ME=null;try{lobbyWS&&lobbyWS
 $("outB").onclick=()=>signOut();
 
 // ---------- boot ----------
+function priceLine(){const p=(INFO.packs||[]).find(x=>x.n===1)||(INFO.packs||[])[0];if(p)$("regPrice").textContent=`You get 1 free battle every day. More battles from ₦${Math.round(p.price/p.n).toLocaleString()} each.`}
 async function boot(){
+ if(!DEMO&&!boot.info){boot.info=1;try{INFO=await api("/info")}catch(e){}}
+ priceLine();
  if(!tok){$("reg").classList.remove("hide");return}
  if(DEMO){ME=demo.me();if(!ME){tok="";return boot()}}
  else{try{const r=await api("/me");ME=r.me;if(ME.pending){$("reg").classList.remove("hide");return showPending()}}catch(e){if(!ME){$("reg").classList.remove("hide");return}}
@@ -760,11 +770,22 @@ async function loadWinners(){$("awT").setAttribute("aria-pressed",!awLast);$("aw
 $("awT").onclick=()=>{awLast=false;loadWinners()};$("awL").onclick=()=>{awLast=true;loadWinners()};$("aRef").onclick=()=>{loadLive();loadWinners()};
 $("aWin").onclick=async e=>{const b=e.target.closest("[data-pd]");if(!b)return;if(DEMO)return toast("Works once the server is connected");
  try{await api("/admin/paid",{wk:lastWin.wk,pid:+b.dataset.pd,paid:b.dataset.on==="1"});loadWinners()}catch(x){toast(x.message)}};
+let pkRows=[];
+function drawPk(){$("aPk").innerHTML=pkRows.map((p,i)=>`<div class="pkr"><div><label>Games</label><input inputmode="numeric" data-pn="${i}" value="${+p.n||""}"></div><div><label>Price (₦)</label><input inputmode="numeric" data-pp="${i}" value="${+p.price||""}"></div><button data-px="${i}" aria-label="Remove option">×</button></div>`).join("")+`<div id="pkSum"></div>`;pkSum()}
+function pkSum(){const el=$("pkSum");if(el)el.innerHTML=pkRows.map(p=>p.n&&p.price?`<span class="sm mut" style="margin-right:10px">${p.n} = ₦${Math.round(p.price/p.n).toLocaleString()}/game</span>`:"").join("")}
+$("aPk").oninput=e=>{const t=e.target;if(t.dataset.pn)pkRows[+t.dataset.pn].n=+t.value.replace(/\D/g,"");if(t.dataset.pp)pkRows[+t.dataset.pp].price=+t.value.replace(/\D/g,"");pkSum()};
+$("aPk").onclick=e=>{const b=e.target.closest("[data-px]");if(!b)return;if(pkRows.length<2)return toast("Keep at least one option");pkRows.splice(+b.dataset.px,1);drawPk()};
+$("aPkAdd").onclick=()=>{if(pkRows.length>=6)return toast("Up to 6 options");pkRows.push({n:"",price:""});drawPk()};
+$("aPkS").onclick=async()=>{const rows=pkRows.filter(p=>p.n||p.price);
+ if(!rows.length||rows.some(p=>!(p.n>=1&&p.n<=100&&p.price>=100)))return toast("Each option needs 1–100 games and a price of at least ₦100");
+ if(DEMO){INFO.packs=rows.map(p=>({id:"p"+p.n+"_"+p.price,n:p.n,price:p.price,label:p.n+" game"+(p.n===1?"":"s")})).sort((a,b)=>a.n-b.n);pkRows=INFO.packs.map(p=>({n:p.n,price:p.price}));drawPk();priceLine();return toast("Demo: prices saved")}
+ try{const r=await api("/admin/packs",{packs:rows});INFO.packs=r.packs;pkRows=r.packs.map(p=>({n:p.n,price:p.price}));drawPk();priceLine();toast("Prices saved. Players see them next time they open Buy.")}catch(x){toast(x.message)}};
 $("aCs").onclick=async()=>{const n=+$("aCp").value;if(!(n>=0))return toast("Enter a number");if(DEMO){INFO.daycap=n;renderLobbyTop();return toast("Demo: limit set")}
  try{await api("/admin/daycap",{n});INFO=await api("/info");renderLobbyTop();toast(n?`Saved: first ${n} battles a day count for prizes`:"Daily limit turned off")}catch(x){toast(x.message)}};
 $("aBs").onclick=async()=>{const n=+$("aBn").value;if(!(n>=0))return toast("Enter a number");if(DEMO){INFO.winbonus=n;renderMe();return toast("Demo: bonus set")}
  try{await api("/admin/winbonus",{every:n});INFO=await api("/info");toast(n?`Saved: 1 free game every ${n} wins`:"Win bonus turned off");renderMe()}catch(x){toast(x.message)}};
 async function renderAdmin(){
+ pkRows=(INFO.packs||[]).map(p=>({n:p.n,price:p.price}));drawPk();
  $("aBn").value=INFO.winbonus??3;$("aCp").value=INFO.daycap??10;loadLive();loadWinners();renderControl();
  if(DEMO){$("aStats").textContent="Demo: the admin tools below show sample data until the server is connected.";$("aPend").textContent="No requests.";return}
  try{const s=await api("/admin/stats");$("aStats").innerHTML=`${s.players} players · ${s.matches} battles · ₦${(+s.revenue).toLocaleString()} from ${s.sales} payments · Questions: ${s.questions.map(q=>`L${q.lvl}: ${q.n}`).join(", ")}`;
