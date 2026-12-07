@@ -116,7 +116,7 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
 <main>
 <section class="view wrap" id="v-lobby">
  <div class="sponsor hide" id="spon"></div>
- <div class="card free"><div><b id="freeT">Free battle ready</b><div class="sm mut" id="freeS">1 free battle every day</div></div><button class="btn ghost" id="shareB" style="min-height:44px">Invite</button></div>
+ <div class="card free"><div><b id="freeT">Free battle ready</b><div class="sm mut" id="freeS">1 free battle every day</div><div class="sm" id="capT" style="color:var(--fire2);font-weight:700"></div></div><button class="btn ghost" id="shareB" style="min-height:44px">Invite</button></div>
  <button class="practice" id="pracB"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ff9a1f" stroke-width="2" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><circle cx="9" cy="13" r="1.6" fill="#ff9a1f"/><circle cx="15" cy="13" r="1.6" fill="#ff9a1f"/><path d="M12 7V4M9 4h6"/></svg><div><b>Practice vs the Bot</b><span class="sm mut">Free. No points. Warm up your brain.</span></div></button>
  <div class="sec" id="liveSec" hidden><h3><span><span class="dot" style="background:var(--bad);box-shadow:0 0 0 4px rgba(255,51,85,.18)"></span>Live battles <span id="lvN" class="mut"></span></span><span class="sm mut">Watching is free</span></h3><div id="blist"></div></div>
  <div class="sec"><h3><span><span class="dot"></span>Online now <span id="onN" class="mut"></span></span><span class="sm mut" id="conn"></span></h3><div id="plist"></div></div>
@@ -167,6 +167,7 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
   <li>Health reaches zero = <b>K.O.</b> Otherwise, most health left after the Final Stage wins.</li>
   <li>Each battle uses 1 game for each player. Your first battle each day is free.</li>
   <li id="bnRule" hidden></li>
+  <li id="capRule" hidden></li>
   <li>Want to learn from the best? Tap <b>Watch</b> on any live battle in the Arena. Watching is free.</li>
  </ul></div></div>
  <div class="sec adm card hide" id="admin">
@@ -179,6 +180,9 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
   <h4>Winners</h4>
   <div class="seg" style="margin:0"><button id="awT" aria-pressed="true">This week</button><button id="awL" aria-pressed="false">Last week</button></div>
   <div id="aWin" class="sm"></div>
+  <h4>Daily prize-battle limit</h4>
+  <div class="sm mut">Only each player's first this-many battles per day count toward the weekly prize board. Put 0 for no limit.</div>
+  <div class="row2"><input id="aCp" inputmode="numeric" placeholder="e.g. 10"><button class="btn ghost" id="aCs">Save limit</button></div>
   <h4>Win bonus</h4>
   <div class="sm mut">Every winner gets 1 free game after this many wins. Put 0 to turn it off.</div>
   <div class="row2"><input id="aBn" inputmode="numeric" placeholder="e.g. 3"><button class="btn ghost" id="aBs">Save bonus</button></div>
@@ -479,7 +483,7 @@ async function api(path,body){
 }
 // Demo world
 const BOTS=["AdaQueen","Chidi_K","Tunde4Real","Uyo_Lion","Ekaette_B","Musa_Brain","Ngozi99","Emeka_Ace","Blessing_O","Kunle_Fast"].map((n,i)=>({id:1000+i,nick:n,wins:5+((i*7)%23),losses:3+((i*5)%11),pts:20+((i*37)%90),s:i===3||i===7?"battle":"free",bot:1,skill:[.82,.74,.68,.6,.55,.78,.7,.64,.58,.72][i]}));
-const demo={me(){const d=store.get("demo_me",null);if(!d)return null;if(d.free_day!==lagosDay())d.free=true;else d.free=false;return d},
+const demo={me(){const d=store.get("demo_me",null);if(!d)return null;if(d.tday!==lagosDay())d.today=0;if(d.free_day!==lagosDay())d.free=true;else d.free=false;return d},
  save(d){store.set("demo_me",d)},
  charge(){const d=this.me();if(d.free_day!==lagosDay())d.free_day=lagosDay();else if(d.credits>0)d.credits--;else return false;this.save(d);return true},
  can(){const d=this.me();return d.free_day!==lagosDay()||d.credits>0}};
@@ -516,6 +520,8 @@ function renderLobbyTop(){
  $("balT").textContent=balText();
  $("freeT").textContent=ME.free?"Free battle ready":"Free battle used today";
  $("freeS").textContent=ME.free?"Your first battle today costs nothing":"Comes back tomorrow. Or buy games to keep battling.";
+ const cap=INFO.daycap??10,n=ME.today||0;
+ $("capT").textContent=cap?(n>=cap?`Prize battles today: ${cap}/${cap}. More battles today are just for fun.`:`Prize battles today: ${n}/${cap}`):"";
  const sp=INFO.sponsor||{};
  const show=!!(sp.prize||sp.name)||DEMO;
  const spHTML=DEMO&&!sp.prize?`<b>This week's prize:</b> ₦5,000 airtime for the No. 1 player <span class="sm mut">· sponsored by Your Business Here (sample)</span>`:`<b>This week's prize:</b> ${esc(sp.prize)}${sp.name?` <span class="sm mut">· sponsored by ${esc(sp.name)}</span>`:""}${sp.note?`<div class="sm mut">${esc(sp.note)}</div>`:""}`;
@@ -672,7 +678,9 @@ function onB(m){
   hp(m.hp);$("b0l").textContent=r.ok?`+${r.dmg} HIT`:(r.c===-1?"TOO SLOW":"MISSED");$("b1l").textContent=o.ok?`+${o.dmg} HIT`:(o.c===-1?"TOO SLOW":"MISSED")}
  if(m.t==="left"){toast((m.k===B.k?"You":B.opp.nick)+" left the battle")}
  if(m.t==="end")endBattle(m);
- if(m.t==="points"&&B&&!B.spec){const p=m.pts[ME.id];if(p!=null)$("enP").textContent=`+${p} points`+(m.bonus&&m.bonus[ME.id]?" · +1 FREE GAME (win bonus)":"");}
+ if(m.t==="points"&&B&&!B.spec){const p=m.pts[ME.id];if(m.today&&m.today[ME.id]!=null)ME.today=m.today[ME.id];
+  const cnt=!m.counted||m.counted[ME.id]!==false;
+  if(p!=null)$("enP").innerHTML=(cnt?`+${p} points`:`+${p} all-time points<br><span class="sm mut" style="font-weight:600">You've played your ${m.cap} prize battles today, so this one doesn't count for the weekly prize.</span>`)+(m.bonus&&m.bonus[ME.id]?" · +1 FREE GAME (win bonus)":"");}
 }
 function hitFx(side,dmg){const f=$(side?"f1":"f0");f.classList.remove("shake");f.offsetWidth;f.classList.add("shake");const d=document.createElement("div");d.className="dmg";d.textContent="-"+dmg;const r=f.getBoundingClientRect();d.style.left=(side?r.right-90:r.left+50)+"px";d.style.top=(r.top+20)+"px";$("bt").appendChild(d);setTimeout(()=>d.remove(),1200);sfx.hit()}
 $("opts").onclick=e=>{const b=e.target.closest("[data-o]");if(!b||!B||!B.cur||B.picked>=0)return;B.picked=+b.dataset.o;b.classList.add("pick");
@@ -694,7 +702,7 @@ function endBattle(m){
   const s=m.stats,mine=s[B.k],th=s[1-B.k];
   $("enC").innerHTML=`<div><span class="sm mut">${esc(B.me.nick)}</span><b>${mine.correct} correct</b><span class="sm mut">${mine.avg?(mine.avg/1000).toFixed(1)+"s average":"–"}</span></div><div><span class="sm mut">${esc(B.opp.nick)}</span><b>${th.correct} correct</b><span class="sm mut">${th.avg?(th.avg/1000).toFixed(1)+"s average":"–"}</span></div>`;
   $("enP").textContent=B.ranked===false?"Practice: no points":"";
-  if(DEMO&&B.ranked&&!B.spec){const d=demo.me();const pts=draw?2:win?3+Math.floor(m.hp[B.k]/20):1;d[draw?"draws":win?"wins":"losses"]++;d.pts+=pts;let bn=false;if(win&&(INFO.winbonus||3)>0&&d.wins%(INFO.winbonus||3)===0){d.credits++;bn=true}d.hist=[{opp:B.opp.nick,res:draw?"Draw":win?"Won":"Lost",pts,ko:m.ko,t:Date.now()},...(d.hist||[])].slice(0,20);demo.save(d);ME=demo.me();$("enP").textContent=`+${pts} points`+(bn?" · +1 FREE GAME (win bonus)":"")}
+  if(DEMO&&B.ranked&&!B.spec){const d=demo.me();const pts=draw?2:win?3+Math.floor(m.hp[B.k]/20):1;d[draw?"draws":win?"wins":"losses"]++;d.pts+=pts;if(d.tday!==lagosDay()){d.tday=lagosDay();d.today=0}d.today=(d.today||0)+1;const capD=INFO.daycap??10,cntD=!capD||d.today<=capD;let bn=false;if(win&&(INFO.winbonus||3)>0&&d.wins%(INFO.winbonus||3)===0){d.credits++;bn=true}d.hist=[{opp:B.opp.nick,res:draw?"Draw":win?"Won":"Lost",pts,ko:m.ko,t:Date.now()},...(d.hist||[])].slice(0,20);demo.save(d);ME=demo.me();$("enP").innerHTML=(cntD?`+${pts} points`:`+${pts} all-time points<br><span class="sm mut" style="font-weight:600">You've played your ${capD} prize battles today, so this one doesn't count for the weekly prize.</span>`)+(bn?" · +1 FREE GAME (win bonus)":"")}
   $("endS").classList.remove("hide");
  },m.ko?1400:300);
 }
@@ -727,6 +735,7 @@ async function renderMe(){
  if(DEMO)h=(ME.hist||[]).map(x=>[x.opp,x.res+(x.ko?" (K.O.)":""),x.pts]);
  else{try{h=(await api("/history")).rows.map(r=>{const meA=r.a===ME.id;const res=r.winner==null?"Draw":r.winner===ME.id?"Won":"Lost";return[meA?r.nb:r.na,res+(r.ko?" (K.O.)":""),null]})}catch(e){}}
  $("hist").innerHTML=h.length?h.map(x=>`<div class="hi"><span>vs <b>${esc(x[0])}</b></span><span class="mut">${esc(x[1])}${x[2]!=null?" · +"+x[2]:""}</span></div>`).join(""):`<p class="mut">No battles yet. Go to the Arena and pick a fight.</p>`;
+ const cpR=INFO.daycap??10;$("capRule").hidden=!cpR;$("capRule").innerHTML=`<b>Fair play:</b> only your first ${cpR} battles each day count toward the weekly prize board. You can keep playing after that just for fun.`;
  const wb=INFO.winbonus??3;$("bnRule").hidden=!wb;$("bnRule").innerHTML=`<b>Win bonus:</b> every ${wb} wins earns you 1 free game.`;
  $("admin").classList.toggle("hide",!ME.admin);if(ME.admin)renderAdmin();
 }
@@ -751,10 +760,12 @@ async function loadWinners(){$("awT").setAttribute("aria-pressed",!awLast);$("aw
 $("awT").onclick=()=>{awLast=false;loadWinners()};$("awL").onclick=()=>{awLast=true;loadWinners()};$("aRef").onclick=()=>{loadLive();loadWinners()};
 $("aWin").onclick=async e=>{const b=e.target.closest("[data-pd]");if(!b)return;if(DEMO)return toast("Works once the server is connected");
  try{await api("/admin/paid",{wk:lastWin.wk,pid:+b.dataset.pd,paid:b.dataset.on==="1"});loadWinners()}catch(x){toast(x.message)}};
+$("aCs").onclick=async()=>{const n=+$("aCp").value;if(!(n>=0))return toast("Enter a number");if(DEMO){INFO.daycap=n;renderLobbyTop();return toast("Demo: limit set")}
+ try{await api("/admin/daycap",{n});INFO=await api("/info");renderLobbyTop();toast(n?`Saved: first ${n} battles a day count for prizes`:"Daily limit turned off")}catch(x){toast(x.message)}};
 $("aBs").onclick=async()=>{const n=+$("aBn").value;if(!(n>=0))return toast("Enter a number");if(DEMO){INFO.winbonus=n;renderMe();return toast("Demo: bonus set")}
  try{await api("/admin/winbonus",{every:n});INFO=await api("/info");toast(n?`Saved: 1 free game every ${n} wins`:"Win bonus turned off");renderMe()}catch(x){toast(x.message)}};
 async function renderAdmin(){
- $("aBn").value=INFO.winbonus??3;loadLive();loadWinners();renderControl();
+ $("aBn").value=INFO.winbonus??3;$("aCp").value=INFO.daycap??10;loadLive();loadWinners();renderControl();
  if(DEMO){$("aStats").textContent="Demo: the admin tools below show sample data until the server is connected.";$("aPend").textContent="No requests.";return}
  try{const s=await api("/admin/stats");$("aStats").innerHTML=`${s.players} players · ${s.matches} battles · ₦${(+s.revenue).toLocaleString()} from ${s.sales} payments · Questions: ${s.questions.map(q=>`L${q.lvl}: ${q.n}`).join(", ")}`;
   $("aSpN").value=s.sponsor.name||"";$("aSpP").value=s.sponsor.prize||"";$("aSpT").value=s.sponsor.note||"";
