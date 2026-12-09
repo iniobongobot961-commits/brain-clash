@@ -119,6 +119,7 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
 <section class="view wrap" id="v-lobby">
  <div class="invb hide" id="invBar">You're invisible. Players can't see or challenge you. Switch it off in Me › Admin.</div>
  <div class="sponsor hide" id="spon"></div>
+ <div class="card mode" id="modeC"><div class="k">TODAY'S GAME</div><b id="modeN">Classic Quiz</b><div class="sm" id="modeB"></div><div class="sm mut" id="modeW" style="margin-top:4px"></div></div>
  <div class="card free"><div><b id="freeT">Free battle ready</b><div class="sm mut" id="freeS">1 free battle every day</div><div class="sm" id="capT" style="color:var(--fire2);font-weight:700"></div></div><button class="btn ghost" id="shareB" style="min-height:44px">Invite</button></div>
  <button class="practice" id="pracB"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ff9a1f" stroke-width="2" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><circle cx="9" cy="13" r="1.6" fill="#ff9a1f"/><circle cx="15" cy="13" r="1.6" fill="#ff9a1f"/><path d="M12 7V4M9 4h6"/></svg><div><b>Practice vs the Bot</b><span class="sm mut">Free. No points. Warm up your brain.</span></div></button>
  <div class="sec" id="liveSec" hidden><h3><span><span class="dot" style="background:var(--bad);box-shadow:0 0 0 4px rgba(255,51,85,.18)"></span>Live battles <span id="lvN" class="mut"></span></span><span class="sm mut">Watching is free</span></h3><div id="blist"></div></div>
@@ -168,6 +169,8 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
  <div class="sec"><h3>Recent battles</h3><div id="hist" class="card" style="padding:4px 16px"></div></div>
  <div class="sec"><h3>How to play</h3><div class="card"><ul class="rules" style="margin:0;padding-left:20px">
   <li>Pick an online player and challenge them. If they accept, the battle starts.</li>
+  <li>The game changes through the week: <b>Classic Quiz</b>, <b>Word Wars</b> (spell it right + unscramble the word) and <b>Fastest Fingers</b> (put 4 things in the right order). <b>Super Sunday</b> mixes all three. See Today's game in the Arena.</li>
+  <li>Unscramble and Fastest Fingers: tap the tiles in order. Your answer locks in when the last tile is tapped, so use <b>⌫</b> if you slip. These get a little more time.</li>
   <li id="perRule">3 rounds of 5 questions. You have <b>7 seconds</b> for each one.</li>
   <li>Every right answer hits your opponent. Faster answers hit harder, and later rounds hit harder still.</li>
   <li>Health reaches zero = <b>K.O.</b> Otherwise, most health left after the Final Round wins.</li>
@@ -196,6 +199,11 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
    <button class="pill" data-snd="walls">Brick walls</button><button class="pill" data-snd="correct">Correct</button><button class="pill" data-snd="wrong">Wrong</button><button class="pill" data-snd="slow">Too slow</button>
    <button class="pill" data-snd="count">Countdown</button><button class="pill" data-snd="hit">Hit</button><button class="pill" data-snd="applause">Round won</button><button class="pill" data-snd="buzzer">Round lost</button><button class="pill" data-snd="ko">K.O.</button><button class="pill" data-snd="voice">Announcer</button>
   </div>
+  <h4>Game of the day</h4>
+  <div class="sm mut">Pick the game for each day (Nigeria time). Practice uses the same game.</div>
+  <div class="mdg" id="aMd"></div>
+  <div class="sm mut" style="margin-top:8px">Override (every day, until you switch back)</div>
+  <div class="row2"><select id="aMf"></select><button class="btn ghost" id="aMdS">Save</button></div>
   <h4>Questions per round</h4>
   <div class="sm mut">Each battle has 3 rounds. Fewer questions = shorter battles; hits get stronger so knock-outs stay exciting. 3 to 10.</div>
   <div class="row2"><input id="aPer" inputmode="numeric" placeholder="e.g. 5"><button class="btn ghost" id="aPerS">Save</button></div>
@@ -337,7 +345,31 @@ nav.tabs svg{width:24px;height:24px}
 #verdict.ok b{color:#7dffb0}#verdict.no b{color:#ff8a96}#verdict.slow b{color:#f5c451}
 #verdict small{display:block;font-weight:700;color:#f5c451;font-size:14px;letter-spacing:.1em;text-transform:uppercase;margin-top:4px;min-height:18px}
 @keyframes lt{from{transform:translateX(-100%)}to{transform:none}}
-.arena.rev .qt,.arena.rev .fuse{visibility:hidden}
+.arena.rev .qt,.arena.rev .fuse,.arena.rev .qk{visibility:hidden}
+.opts.seq{display:block}
+.qk{text-align:center;font-family:var(--disp);font-weight:800;letter-spacing:.22em;font-size:13px;color:#c9a44c;margin:-4px 0 8px;min-height:16px;text-transform:uppercase}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:14px;min-height:44px}
+.slots i{width:32px;height:42px;border-radius:8px;border:2px dashed #4a5a8a;display:grid;place-items:center;font-style:normal;font-family:var(--disp);font-weight:800;font-size:22px}
+.slots i.f{border-style:solid;border-color:#ffb347;background:#1a1408}
+.slots.ok i{border:2px solid #2fd36f;background:#0f3a20}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.tiles button{width:46px;height:52px;border-radius:10px;background:#071029;border:2px solid #c9a44c;font-family:var(--disp);font-weight:800;font-size:24px;color:#fff}
+.tiles button.u{opacity:.18}
+.seqbar{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.seqbar button{min-height:40px;padding:0 18px;border-radius:20px;border:1px solid #4a5a8a;color:#c9ccd6;font-weight:700}
+.ordl{display:grid;gap:8px;margin-top:14px}
+.ordl button{display:flex;align-items:center;gap:10px;min-height:50px;border-radius:30px;background:#071029;border:2px solid #4a5a8a;font-weight:600;font-size:16px;padding:6px 14px;text-align:left;color:#fff}
+.ordl button em{width:30px;height:30px;border-radius:50%;border:2px dashed #4a5a8a;display:grid;place-items:center;font-style:normal;font-family:var(--disp);font-weight:800;font-size:17px;flex:none}
+.ordl button.n{border-color:#ffb347}.ordl button.n em{background:#ffb347;border:none;color:#1a0a05}
+.ordl button.ok{border-color:#2fd36f;background:#0f3a20}.ordl button.ok em{background:#2fd36f;border:none;color:#04210f}
+.yours{text-align:center;margin-top:10px;font-size:14px;color:#ffb4c0;font-weight:700}
+#vs .vmode{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 3vh + clamp(46px,14vw,80px));z-index:4;text-align:center;font-family:var(--disp);font-weight:800;letter-spacing:.25em;font-size:clamp(17px,5vw,24px);color:#f5c451;text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.9);text-transform:uppercase;animation:fadeIn .4s 1.6s both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.mode{border:2px solid #c9a44c;background:linear-gradient(180deg,#14224a,#0d1836)}
+.mode .k{font-size:11px;letter-spacing:.25em;color:#c9a44c;font-weight:800}
+.mode b{display:block;font-family:var(--disp);font-size:26px;text-transform:uppercase;letter-spacing:.04em;margin:2px 0}
+.mdg{display:grid;grid-template-columns:92px 1fr;gap:6px 10px;align-items:center;margin-top:8px}
+.adm select{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--pan);color:var(--ink);padding:0 10px;font:inherit;font-size:15px}
 #rsum{position:absolute;inset:0;z-index:9;background:#0a1633;display:grid;place-items:center;padding:20px}
 #rsum .rbox{width:min(100%,460px);text-align:center;border-top:2px solid #c9a44c;border-bottom:2px solid #c9a44c;padding:22px 0;animation:fadeup .5s ease-out both}
 @keyframes fadeup{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
@@ -407,6 +439,7 @@ nav.tabs svg{width:24px;height:24px}
  <div class="hpw"><div class="hp" id="hp0"><i style="width:100%"></i><b>100</b></div><div class="hp r" id="hp1"><i style="width:100%"></i><b>100</b></div></div>
  <div class="arena" id="arena">
   <div class="fuse" id="fuse"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="rgba(5,8,20,.7)" stroke="#1a2450" stroke-width="5"/><circle id="fuseC" cx="50" cy="50" r="45" fill="none" stroke="#f5c451" stroke-width="5" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="0"/></svg><b id="fuseN">5</b></div>
+  <div class="qk" id="qK"></div>
   <div class="qt" id="qT">Get ready…</div>
   <div class="opts" id="opts"></div>
  </div>
@@ -416,41 +449,44 @@ nav.tabs svg{width:24px;height:24px}
  <div id="verdict" class="hide" aria-live="polite"><div class="vi"></div><div><b></b><small></small></div></div>
  <div id="rsum" class="hide"><div class="rbox"><div class="rt" id="rsT">End of Round 1</div><div class="rw" id="rsW"></div><div class="rg" id="rsG"></div><div class="rn" id="rsN"></div></div></div>
  <div id="confetti" aria-hidden="true"></div>
- <div id="vs" class="hide"><div class="wall wl"><div class="plate"><div class="av" id="vs0"></div><h2 id="vs0n"></h2><div class="rec" id="vs0r"></div></div></div><div class="wall wr"><div class="plate"><div class="av" id="vs1"></div><h2 id="vs1n"></h2><div class="rec" id="vs1r"></div></div></div><div class="dust"></div><div class="chips" id="vsChips"></div><div class="vsx">VS</div><div class="vtitle hit" id="vsT"><span class="b1">Brain</span><span class="b2">Clash</span></div></div>
+ <div id="vs" class="hide"><div class="wall wl"><div class="plate"><div class="av" id="vs0"></div><h2 id="vs0n"></h2><div class="rec" id="vs0r"></div></div></div><div class="wall wr"><div class="plate"><div class="av" id="vs1"></div><h2 id="vs1n"></h2><div class="rec" id="vs1r"></div></div></div><div class="dust"></div><div class="chips" id="vsChips"></div><div class="vsx">VS</div><div class="vtitle hit" id="vsT"><span class="b1">Brain</span><span class="b2">Clash</span></div><div class="vmode" id="vsM"></div></div>
  <div id="endS" class="hide"><div><h2 id="enT">VICTORY</h2><div class="mut" id="enS" style="letter-spacing:.06em"></div><div class="esc" id="enC"></div><div id="enP" style="font-weight:800;color:#f5c451;min-height:24px"></div><button class="btn" id="enB" style="margin-top:16px">Back to the arena</button></div></div>
 </div>
 
 <script>
 // Brain Clash battle engine — the same rules run on the server (real matches) and in the app (demo + practice)
 const GAME={HP:100,PER:10,QMS:7000,REVEAL:2800,BREAK:6000,STAGES:[{label:"Round 1",lvl:1,mult:1},{label:"Round 2",lvl:2,mult:1.25},{label:"Final Round",lvl:3,mult:1.5}]};
-function hitPower(ms,mult){return Math.round((3+5*Math.max(0,1-ms/GAME.QMS))*mult)}
+function hitPower(ms,mult,lim){return Math.round((3+5*Math.max(0,1-ms/(lim||GAME.QMS)))*mult)}
+// answers: multiple choice = option index; "seq" (unscramble / put in order) = list of tile indexes in the order tapped
+function ansKey(q,c){if(q.t!=="seq")return +c;if(!Array.isArray(c)||c.length!==q.o.length)return "x";const s=new Set();for(const i of c){if(!Number.isInteger(i)||i<0||i>=q.o.length||s.has(i))return "x";s.add(i)}return c.join(",")}
+function isRight(q,k){if(q.t!=="seq")return k===q.ans;return typeof k==="string"&&k!=="x"&&k.split(",").map(i=>q.o[+i]).join("|")===q.ans}
 function shuffleQ(row){ // row: {q,o:[4],ans} -> options shuffled
   const idx=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
   return {q:row.q,o:idx.map(k=>row.o[k]),ans:idx.indexOf(row.ans)};
 }
 class Battle{
   // players: [{id,nick}, {id,nick}]  qs: 3 equal stages of questions {q,o,ans}; hits scale up when stages are shorter  emit(msg) sends to both  onEnd(result)
-  constructor(players,qs,emit,onEnd){this.p=players;this.qs=qs;this.per=Math.max(1,Math.round(qs.length/3));this.scale=GAME.PER/this.per;this.emit=emit;this.onEnd=onEnd;this.hp=[GAME.HP,GAME.HP];this.i=-1;this.cur=null;this.st=[{c:0,ms:0,n:0},{c:0,ms:0,n:0}];this.streak=[0,0];this.ss=[{c:0,dmg:0},{c:0,dmg:0}];this.done=false;this.tm=null}
+  constructor(players,qs,emit,onEnd,opt){this.opt=opt||{};this.p=players;this.qs=qs;this.per=Math.max(1,Math.round(qs.length/3));this.scale=GAME.PER/this.per;this.emit=emit;this.onEnd=onEnd;this.hp=[GAME.HP,GAME.HP];this.i=-1;this.cur=null;this.st=[{c:0,ms:0,n:0},{c:0,ms:0,n:0}];this.streak=[0,0];this.ss=[{c:0,dmg:0},{c:0,dmg:0}];this.done=false;this.tm=null}
   T(f,ms){clearTimeout(this.tm);this.tm=setTimeout(f,ms)}
-  start(){this.emit({t:"vs",p:this.p});this.T(()=>this.stage(0),4300)}
-  stage(s){this.s=s;this.ss=[{c:0,dmg:0},{c:0,dmg:0}];this.emit({t:"stage",s,label:GAME.STAGES[s].label,mult:GAME.STAGES[s].mult});this.T(()=>this.ask(),2300)}
+  start(){this.emit({t:"vs",p:this.p,mode:this.opt.mode||"quiz"});this.T(()=>this.stage(0),4300)}
+  stage(s){this.s=s;this.ss=[{c:0,dmg:0},{c:0,dmg:0}];this.emit({t:"stage",s,label:GAME.STAGES[s].label,mult:GAME.STAGES[s].mult,sub:(this.opt.subs||[])[s]||""});this.T(()=>this.ask(),2300)}
   ask(){
-    this.i++;const q=this.qs[this.i];this.cur={i:this.i,t0:Date.now(),a:{}};
-    this.emit({t:"q",i:this.i,n:this.i%this.per+1,of:this.per,s:this.s,q:q.q,o:q.o,ms:GAME.QMS,at:this.cur.t0});
-    this.T(()=>this.reveal(),GAME.QMS+250);
+    this.i++;const q=this.qs[this.i],lim=q.ms||GAME.QMS;this.cur={i:this.i,t0:Date.now(),a:{},lim};
+    this.emit({t:"q",i:this.i,n:this.i%this.per+1,of:this.per,s:this.s,q:q.q,o:q.o,ms:lim,at:this.cur.t0,qt:q.t||"mc",k:q.k||"mc"});
+    this.T(()=>this.reveal(),lim+250);
   }
   answer(id,i,c){
     const k=this.p[0].id===id?0:this.p[1].id===id?1:-1;const cur=this.cur;
     if(k<0||!cur||cur.i!==i||cur.a[k]||this.done)return;
-    const ms=Date.now()-cur.t0;if(ms>GAME.QMS+400)return;
-    cur.a[k]={c:+c,ms:Math.min(ms,GAME.QMS)};
+    const ms=Date.now()-cur.t0;if(ms>cur.lim+400)return;
+    cur.a[k]={c:ansKey(this.qs[i],c),ms:Math.min(ms,cur.lim)};
     this.emit({t:"locked",k});
     if(cur.a[0]&&cur.a[1])this.T(()=>this.reveal(),150);
   }
   reveal(){
     const cur=this.cur;if(!cur||cur.done)return;cur.done=true;
     const q=this.qs[cur.i],mult=GAME.STAGES[this.s].mult,r=[];
-    for(const k of [0,1]){const a=cur.a[k];const ok=!!a&&a.c===q.ans;const dmg=ok?hitPower(a.ms,mult*this.scale):0;
+    for(const k of [0,1]){const a=cur.a[k];const ok=!!a&&isRight(q,a.c);const dmg=ok?hitPower(a.ms,mult*this.scale,cur.lim):0;
       this.streak[k]=ok?this.streak[k]+1:0;r.push({c:a?a.c:-1,ok,ms:a?a.ms:null,dmg,streak:this.streak[k]});
       this.st[k].n++;if(ok){this.st[k].c++;this.st[k].ms+=a.ms;this.ss[k].c++;this.ss[k].dmg+=dmg}}
     this.hp[1]=Math.max(0,this.hp[1]-r[0].dmg);this.hp[0]=Math.max(0,this.hp[0]-r[1].dmg);
@@ -473,6 +509,257 @@ class Battle{
   }
   forfeit(id){if(this.done)return;const k=this.p[0].id===id?0:1;this.hp[k]=0;this.emit({t:"left",k});this.end(true)}
 }
+
+// Brain Clash game modes: shared by the server (real battles) and the app (practice + demo)
+const MODES={
+ quiz:{name:"Classic Quiz",blurb:"7-second questions. Tap the right answer."},
+ words:{name:"Word Wars",blurb:"Spell it right, then unscramble the word."},
+ fingers:{name:"Fastest Fingers",blurb:"Put 4 things in the right order. Fastest wins."},
+ mix:{name:"Super Sunday",blurb:"Round 1 Quiz, Round 2 Word Wars, Final Round Fastest Fingers."}
+};
+// Default week (index = day: 0 Sunday … 6 Saturday)
+const MODE_WEEK=["mix","quiz","quiz","words","words","fingers","fingers"];
+function modeToday(cfg,day){const c=cfg||{};if(c.force&&MODES[c.force])return c.force;const w=Array.isArray(c.d)&&c.d.length===7?c.d:MODE_WEEK;return MODES[w[day]]?w[day]:"quiz"}
+const STAGE_KINDS={quiz:["quiz","quiz","quiz"],words:["words","words","words"],fingers:["fingers","fingers","fingers"],mix:["quiz","words","fingers"]};
+
+// ---------- Spell It Right: [correct, wrong, wrong, wrong] ----------
+const SPELL={1:`believe beleive belive beleave
+friend freind frend friendd
+because becuase becouse becase
+beautiful beautifull beutiful beatiful
+tomorrow tommorow tomorow tommorrow
+different diffrent diferent differant
+February Febuary Februery Febrary
+Wednesday Wensday Wednesdey Wedensday
+library libary liberary librery
+favourite favorit favourit favoruite
+people peopel poeple peeple
+answer anser answere ansewr
+question questoin quesion qestion
+church chruch chirch churh
+together togather togeather togther
+village vilage villige villege
+again agian agen agane
+already allready alredy alreddy
+until untill untile entil
+writing writting writeing wrighting
+truly truely trully truley
+address adress addres adresss
+Christmas Chrismas Christmass Cristmas
+Nigeria Nigera Niegria Nigiria
+Calabar Calaber Callabar Kalabar
+achieve acheive achive acheeve
+knowledge knowlege knowladge nowledge
+vegetable vegatable vegtable vegetible
+chocolate choclate chocolat chocalate
+banana bannana bananna banan
+umbrella umbrela umberella umbrellar
+yesterday yesturday yestaday yesterdy
+guitar gitar guiter guittar
+soprano sopprano soprono saprano
+conductor conducter conductar condoctor
+melody melodey mellody meloddy
+harmony harmoney harmany hamony
+government goverment governmant govenment
+calendar calender calandar calander
+grammar grammer gramar gramer`,
+2:`separate seperate separete seprate
+necessary neccessary necesary neccesary
+definitely definately definitly defenitely
+restaurant resturant restaraunt restuarant
+disciple diciple disiple deciple
+Psalm Salm Psalme Pslam
+Bethlehem Bethlehm Betlehem Bethleham
+Leviticus Leviticuss Levitikus Levicticus
+Maiduguri Maidugri Maiduguiri Madiguri
+accommodation accomodation acommodation accommadation
+embarrass embarass embarras embbarass
+privilege priviledge privelege privilage
+committee commitee comittee committe
+weird wierd weired weerd
+height heighth hieght heigth
+foreign foriegn forein foreighn
+recommend reccommend recomend reccomend
+tongue tounge tung tonge
+occasion occassion ocasion ocassion
+immediately immediatly imediately immediatelly
+successful succesful sucessful successfull
+beginning begining beggining beginnig
+environment enviroment envirnment environmant
+surprise suprise surprice surpise
+temperature temprature temperture tempereture
+orchestra orchestera orkestra orchesrta
+rehearsal rehersal rehearsel reharsal
+baritone baritonne barritone baratone
+crotchet crotchit crotchett crocthet
+xylophone xylaphone zylophone xylophon
+saxophone saxaphone saxophon saxophonne
+argument arguement argumant arguemnt
+sincerely sincerly sincerley sinserely
+pronunciation pronounciation pronunciasion pronountiation
+Port_Harcourt Port_Harcort Port_Harcout Port_Harcourth`,
+3:`Pharaoh Pharoah Faraoh Pharaoe
+Nebuchadnezzar Nebuchadnezer Nebuchadnezar Nebucadnezzar
+Gethsemane Gethsemene Gethsamane Getsemane
+Ecclesiastes Eclesiastes Ecclesiasties Ecclesiates
+Deuteronomy Deutoronomy Deuteronomey Deuteronemy
+Philippians Phillipians Philipians Phillippians
+Thessalonians Thesalonians Thessalonions Thessolonians
+Colossians Collosians Colosians Colossions
+Habakkuk Habbakuk Habakuk Habbakkuk
+millennium millenium milennium millenniun
+occurrence occurence ocurrence occurrance
+conscience concience conscence consience
+conscientious conscientous consciencious concientious
+liaison liason liasion laison
+questionnaire questionaire questionnair questionnare
+entrepreneur entrepeneur enterpreneur entreprenuer
+bureaucracy beaurocracy bureaucrasy burocracy
+mischievous mischevious mischievious mischeivous
+guarantee guarentee garantee guarrantee
+rhythm rythm rhythym rhytm
+harass harrass haras harasse
+maintenance maintainance maintenence maintanance
+pastime pasttime passtime pastim
+perseverance perseverence perserverance persaverance
+vacuum vaccum vacum vaccuum
+fluorescent flourescent florescent fluorescant
+exhilarate exhilirate exilarate exhillarate
+semibreve semibrieve semibrave semiebreve
+crescendo crecendo cresendo crescendoe
+diminuendo diminuando deminuendo diminuendoe`};
+
+// ---------- Unscramble: WORD:hint ----------
+const SCR={1:`JESUS:Son of God
+MOSES:Led Israel out of Egypt
+NOAH:Built the ark
+DAVID:Killed Goliath
+EGUSI:Soup made with melon seeds
+JOLLOF:Famous party rice
+GARRI:Made from cassava, soaked or eaten as eba
+AKARA:Fried bean cakes
+SUYA:Spicy grilled meat on sticks
+ZOBO:Red hibiscus drink
+DRUM:You beat it with sticks
+PIANO:Black and white keys
+TENOR:High male voice in the choir
+BASS:Lowest male voice in the choir
+HYMN:A song of praise in church
+BIBLE:The holy book
+GOAL:What every striker wants to score
+LAGOS:Nigeria's biggest city
+KANO:Ancient city of the north
+ABUJA:Nigeria's capital
+TIGER:Big striped cat
+WATER:We drink it every day
+SCHOOL:Place of learning
+DOCTOR:Treats the sick
+CHOIR:Group that sings in church`,
+2:`GENESIS:First book of the Bible
+EXODUS:Second book of the Bible
+GOLIATH:Giant from Gath
+SAMSON:His strength was in his hair
+ELIJAH:Taken up in a whirlwind
+JORDAN:River where Jesus was baptised
+SOPRANO:Highest female voice
+GUITAR:Instrument with six strings
+TRUMPET:Brass instrument you blow
+CHORUS:Part of the song we repeat
+MELODY:The tune of a song
+ANTHEM:Song sung for a nation
+CALABAR:Capital of Cross River State
+ENUGU:The Coal City
+IBADAN:Capital of Oyo State
+IBIBIO:People of Akwa Ibom
+PLANTAIN:Fried to make dodo
+CASSAVA:Root crop used for garri and fufu
+FOOTBALL:The beautiful game
+STADIUM:Where big matches are played
+KEYBOARD:You type on it
+SCIENCE:The study of how nature works
+GALAXY:The Milky Way is one
+VOLCANO:Mountain that can erupt`,
+3:`NEHEMIAH:Rebuilt the walls of Jerusalem
+ZACCHAEUS:Climbed a sycamore tree to see Jesus
+LEVITICUS:Third book of the Bible
+REVELATION:Last book of the Bible
+BETHLEHEM:Where Jesus was born
+NAZARETH:Jesus' hometown
+METHUSELAH:Oldest man in the Bible
+CRESCENDO:Music getting louder
+ORCHESTRA:Large group of musicians
+CONDUCTOR:Leads the orchestra or choir
+HARMATTAN:Dry, dusty December wind
+DEMOCRACY:Government by the people
+TELESCOPE:Used to see faraway stars
+DICTIONARY:Book of word meanings
+GOALKEEPER:Guards the net
+TABERNACLE:Israel's tent of worship
+HALLELUJAH:Praise the Lord
+INDEPENDENCE:What Nigeria got on 1 October 1960
+MICROSCOPE:Used to see tiny germs
+PENTAGON:Shape with five sides`};
+
+// ---------- Fastest Fingers: lists in the correct order ----------
+const ORD=[
+ [1,"Months: January first",["January","February","March","April","May","June","July","August","September","October","November","December"]],
+ [1,"Days: Monday first",["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]],
+ [1,"Sol-fa: lowest note first",["Doh","Ray","Me","Fah","Soh","Lah","Te"]],
+ [1,"Smallest animal first",["Ant","Mouse","Cat","Goat","Horse","Elephant","Blue whale"]],
+ [1,"Shortest time first",["Second","Minute","Hour","Day","Week","Month","Year","Decade","Century"]],
+ [1,"Shortest length first",["Millimetre","Centimetre","Metre","Kilometre"]],
+ [1,"Smallest number first",["Thousand","Million","Billion","Trillion"]],
+ [1,"Youngest first",["Baby","Toddler","Child","Teenager","Adult"]],
+ [1,"Choir voices: highest first",["Soprano","Alto","Tenor","Bass"]],
+ [1,"Butterfly life: first stage first",["Egg","Caterpillar","Pupa","Butterfly"]],
+ [1,"Alphabetical order (A first)",["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"]],
+ [2,"Rainbow colours: red first",["Red","Orange","Yellow","Green","Blue","Indigo","Violet"]],
+ [2,"Planets: nearest to the Sun first",["Mercury","Venus","Earth","Mars","Jupiter","Saturn","Uranus","Neptune"]],
+ [2,"Note lengths: shortest first",["Demisemiquaver","Semiquaver","Quaver","Crotchet","Minim","Semibreve"]],
+ [2,"Bible people: earliest first",["Adam","Noah","Abraham","Joseph","Moses","Joshua","David","Solomon","Daniel","John the Baptist","Paul"]],
+ [2,"Bible books: first to last",["Genesis","Exodus","Joshua","Judges","Ruth","1 Samuel","Psalms","Proverbs","Isaiah","Daniel","Jonah","Matthew","John","Acts","Romans","Revelation"]],
+ [2,"Jesus' life: earliest first",["Born in Bethlehem","Baptised in the Jordan","Turned water into wine","The Last Supper","Crucified","Rose again","Went up to heaven"]],
+ [2,"Creation: Day 1 first",["Light","Sky","Land and plants","Sun, moon and stars","Fish and birds","Animals and people","God rested"]],
+ [2,"Lightest first",["Milligram","Gram","Kilogram","Tonne"]],
+ [3,"Old Testament: first book first",["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalms","Proverbs","Ecclesiastes","Song of Solomon","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi"]],
+ [3,"New Testament: first book first",["Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"]],
+ [3,"Plagues of Egypt: first plague first",["Water to blood","Frogs","Lice","Flies","Livestock died","Boils","Hail","Locusts","Darkness","Death of the firstborn"]],
+ [3,"Prophets: earliest first",["Samuel","Elijah","Elisha","Isaiah","Jeremiah"]],
+ [3,"Nigerian leaders: earliest first",["Tafawa Balewa","Aguiyi-Ironsi","Yakubu Gowon","Murtala Mohammed","Shehu Shagari","Ibrahim Babangida","Ernest Shonekan","Sani Abacha","Abdulsalami Abubakar","Umaru Yar'Adua","Goodluck Jonathan","Bola Tinubu"]],
+ [3,"Events: earliest first",["World War II began","Ghana's independence","Nigeria's independence","Nigeria became a republic","Nigerian Civil War began","First Moon landing","FESTAC '77","Nigeria's first AFCON win","Mandela freed from prison","Abuja became the capital","Nigeria won Olympic football gold","Return to civilian rule"]],
+ [3,"Continents: biggest first",["Asia","Africa","North America","South America","Antarctica","Europe","Australia"]],
+ [3,"Oceans: biggest first",["Pacific","Atlantic","Indian","Southern","Arctic"]],
+];
+
+// ---------- helpers ----------
+const _r=n=>Math.floor(Math.random()*n);
+function _shuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=_r(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function genKey(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return -((h>>>1)+1)} // negative ids in the seen table
+const _bank=(src,f)=>{const o={};for(const l in src)o[l]=src[l].split("\n").map(x=>x.trim()).filter(Boolean).map(f);return o};
+const SPELLB=_bank(SPELL,x=>x.split(/\s+/).map(w=>w.replace(/_/g," ")));
+const SCRB=_bank(SCR,x=>{const i=x.indexOf(":");return [x.slice(0,i).trim(),x.slice(i+1).trim()]});
+// pick an item the two players saw longest ago (ctx.last: Map key->time), never twice in one battle
+function _pick(arr,keyOf,ctx){const c=arr.filter(x=>!ctx.used.has(keyOf(x)));const pool=c.length?c:arr;
+ let lo=Infinity;for(const x of pool)lo=Math.min(lo,ctx.last.get(genKey(keyOf(x)))||0);
+ const best=pool.filter(x=>(ctx.last.get(genKey(keyOf(x)))||0)===lo);const x=best[_r(best.length)];ctx.used.add(keyOf(x));ctx.keys.push(genKey(keyOf(x)));return x}
+function seqQ(k,q,items,ms){let o;for(let t=0;t<30;t++){o=_shuf(items);if(o.join("|")!==items.join("|"))break}return {t:"seq",k,q,o,ans:items.join("|"),ms}}
+function mkSpell(l,ctx){const w=_pick(SPELLB[l],x=>"sp:"+x[0],ctx);const q=shuffleQ({q:"Which spelling is correct?",o:w,ans:0});q.k="spell";return q}
+function mkScr(l,ctx){const w=_pick(SCRB[l],x=>"sc:"+x[0],ctx);return seqQ("scr","Hint: "+w[1],w[0].split(""),[10000,12000,15000][l-1])}
+function mkNum(l){const s=new Set();let items;
+ if(l===1){while(s.size<4)s.add(1+_r(99));items=[...s].sort((a,b)=>a-b).map(String)}
+ else if(l===2){while(s.size<4)s.add((_r(401)-200)/10);items=[...s].sort((a,b)=>a-b).map(v=>v<0?"−"+(-v):String(v))}
+ else{const F=[[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,6],[5,6],[1,8],[3,8],[5,8],[7,8],[2,7],[9,10]];const m=new Map();while(m.size<4){const f=F[_r(F.length)];m.set(f[0]/f[1],f[0]+"/"+f[1])}items=[...m.keys()].sort((a,b)=>a-b).map(v=>m.get(v))}
+ return seqQ("ord","Numbers: smallest first",items,12000)}
+function mkOrd(l,ctx){
+ if(Math.random()<.2&&!ctx.used.has("num"+l)){ctx.used.add("num"+l);return mkNum(l)}
+ const L=ORD.filter(x=>x[0]===l);const c=L.filter(x=>!ctx.used.has("ord:"+x[1]));const p=(c.length?c:L)[_r((c.length?c:L).length)];ctx.used.add("ord:"+p[1]);
+ const idx=_shuf(p[2].map((_,i)=>i)).slice(0,4).sort((a,b)=>a-b);return seqQ("ord",p[1],idx.map(i=>p[2][i]),12000)}
+// questions for one stage of a generated kind (words / fingers)
+function genStage(kind,l,per,ctx){const out=[];for(let i=0;i<per;i++)out.push(kind==="words"?(i%2?mkScr(l,ctx):mkSpell(l,ctx)):mkOrd(l,ctx));return out}
+function newCtx(last){return {last:last||new Map(),used:new Set(),keys:[]}}
+// answers (used by the engine and by bots)
+function qRight(q){if(q.t!=="seq")return q.ans;const want=q.ans.split("|"),left=q.o.map((v,i)=>i),out=[];for(const w of want){const j=left.findIndex(i=>q.o[i]===w);out.push(left[j]);left.splice(j,1)}return out}
+function qWrong(q){if(q.t!=="seq")return (q.ans+1+_r(3))%4;for(let t=0;t<20;t++){const p=_shuf(q.o.map((v,i)=>i));if(p.map(i=>q.o[i]).join("|")!==q.ans)return p}return q.o.map((v,i)=>i)}
 
 // Brain Clash starter question bank: [question, [4 options], correctIndex, level(1 easy,2 medium,3 hard), category]
 const QBANK=[
@@ -695,7 +982,11 @@ const canPlay=()=>(ME.freeLeft||0)>0||(ME.credits||0)>0;
 const salesOn=()=>INFO.sales!==false;
 function balText(){if((ME.freeLeft||0)>=999)return "Unlimited";const n=(ME.credits||0)+(ME.freeLeft||0);return n+" battle"+(n===1?"":"s")+" left"}
 function noGames(){if(salesOn()){toast("You have no battles left");openBuy()}else toast("You've used today's free battles. Come back tomorrow!")}
+function renderMode(){const m=curMode(),d=ngDay(),cfg=INFO.modes||{};$("modeN").textContent=MODES[m].name;$("modeB").textContent=MODES[m].blurb;
+ let nx="";if(!cfg.force)for(let k=1;k<7;k++){const n=modeToday(cfg,(d+k)%7);if(n!==m){nx=`Next: ${MODES[n].name} on ${k===1?"tomorrow":DAYN[(d+k)%7]}`;break}}
+ $("modeW").textContent=nx}
 function renderLobbyTop(){
+ renderMode();
  $("balT").textContent=balText();
  const fl=ME.freeLeft||0,fN=INFO.free??1;
  $("buyB").classList.toggle("hide",!salesOn());
@@ -800,13 +1091,21 @@ function loadPaystack(){return window.PaystackPop?Promise.resolve():new Promise(
 
 // ---------- battle ----------
 let B=null; // current battle state
-function botQs(){const out=[];for(const l of [1,2,3]){const pool=QBANK.filter(q=>q[3]===l).sort(()=>Math.random()-.5).slice(0,INFO.per??5);for(const r of pool)out.push(shuffleQ({q:r[0],o:r[1],ans:r[2]}))}return out}
+const DAYN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const KLABEL={spell:"Spell it right",scr:"Unscramble",ord:"Fastest Fingers"};
+const ngDay=()=>new Date(Date.now()+3600e3).getUTCDay();
+function curMode(){return INFO.mode&&MODES[INFO.mode]?INFO.mode:modeToday(INFO.modes||{},ngDay())}
+function botOpt(){const m=curMode();return {mode:m,subs:m==="mix"?STAGE_KINDS.mix.map(k=>MODES[k].name):[]}}
+function botQs(){const per=INFO.per??5,kinds=STAGE_KINDS[curMode()]||STAGE_KINDS.quiz,ctx=newCtx(),out=[];
+ kinds.forEach((kind,s)=>{const l=s+1;if(kind!=="quiz"){out.push(...genStage(kind,l,per,ctx));return}
+  const pool=QBANK.filter(q=>q[3]===l).sort(()=>Math.random()-.5).slice(0,per);for(const r of pool)out.push(shuffleQ({q:r[0],o:r[1],ans:r[2]}))});return out}
+const botMs=q=>(q.ms||7000)/7000;
 function watchBattle(bt){
  const [a,b]=bt.p;
  B={mode:bt.demo?"botwatch":"watch",spec:true,ranked:true,me:{id:a.id,nick:a.nick,av:a.av,adm:!!a.adm},opp:{id:b.id,nick:b.nick,av:b.av,adm:!!b.adm},k:0,cur:null,picked:-1,ws:null,eng:null,over:false};
  openArena();
  if(bt.demo){const P=[{id:a.id,nick:a.nick},{id:b.id,nick:b.nick}];const sk=[a.skill||.65,b.skill||.65];
-  B.eng=new Battle(P,botQs(),m=>{onB(m);if(m.t==="q"){const q=B.eng.qs[m.i];P.forEach((p,k)=>{const acc=Math.max(.25,sk[k]-m.s*.08);setTimeout(()=>{if(B&&B.eng&&!B.eng.done)B.eng.answer(p.id,m.i,Math.random()<acc?q.ans:(q.ans+1+Math.floor(Math.random()*3))%4)},900+Math.random()*3600*(1.1-sk[k]))})}},()=>{});
+  B.eng=new Battle(P,botQs(),m=>{onB(m);if(m.t==="q"){const q=B.eng.qs[m.i];P.forEach((p,k)=>{const acc=Math.max(.25,sk[k]-m.s*.08);setTimeout(()=>{if(B&&B.eng&&!B.eng.done)B.eng.answer(p.id,m.i,Math.random()<acc?qRight(q):qWrong(q))},(900+Math.random()*3600*(1.1-sk[k]))*botMs(q))})}},()=>{},botOpt());
   B.eng.start();onB({t:"watchers",n:1+Math.floor(Math.random()*6)});return}
  const ws=new WebSocket(API.replace(/^http/,"ws")+"/watch/"+bt.id+"?token="+encodeURIComponent(tok));B.ws=ws;
  ws.onmessage=e=>onB(JSON.parse(e.data));ws.onclose=()=>{if(B&&B.ws===ws&&!B.over)$("qT").textContent="This battle has ended."};
@@ -828,8 +1127,8 @@ function startBattle(o){
   ws.onmessage=e=>onB(JSON.parse(e.data));ws.onclose=()=>{if(B&&B.ws===ws&&!B.over)setTimeout(()=>{if(B&&!B.over)toast("Connection lost. Reconnecting…"),reconnectMatch(o)},1200)};
  }else{
   const players=[{id:me.id,nick:me.nick},{id:opp.id,nick:opp.nick}];const skill=o.opp.skill||.65;
-  B.eng=new Battle(players,botQs(),m=>{onB(m);if(m.t==="q"){const acc=Math.max(.25,skill-m.s*.08);const t=900+Math.random()*3600*(1.1-skill);const q=B.eng.qs[m.i];
-   setTimeout(()=>{if(B&&B.eng&&!B.eng.done)B.eng.answer(opp.id,m.i,Math.random()<acc?q.ans:(q.ans+1+Math.floor(Math.random()*3))%4)},t)}},r=>{});
+  B.eng=new Battle(players,botQs(),m=>{onB(m);if(m.t==="q"){const acc=Math.max(.25,skill-m.s*.08);const q=B.eng.qs[m.i];const t=(900+Math.random()*3600*(1.1-skill))*botMs(q);
+   setTimeout(()=>{if(B&&B.eng&&!B.eng.done)B.eng.answer(opp.id,m.i,Math.random()<acc?qRight(q):qWrong(q))},t)}},r=>{},botOpt());
   B.eng.start();
  }
 }
@@ -846,21 +1145,23 @@ function fuse(ms){clearInterval(fuseT);const t0=Date.now(),C=$("fuseC"),N=$("fus
 function onB(m){
  if(!B)return;
  if(m.t==="wait"){$("qT").textContent=`Waiting for ${B.opp.nick} to join…`}
- if(m.t==="vs"){showVS()}
+ if(m.t==="vs"){showVS(m.mode)}
  if(m.t==="sync"){$("vs").classList.add("hide");B.syncing=true;const last=m.log.slice().reverse().find(x=>x.t==="q"||x.t==="res"||x.t==="stage");
   for(const x of m.log){if(x.t==="vs")continue;if(x.t==="q"){if(x!==last)continue;x.ms=Math.max(300,x.ms-(m.now-x.at))}if(x.t==="stage"&&x!==last)continue;onB(x)}B.syncing=false;hp(m.hp)}
  if(m.t==="watchers"){$("bWat").innerHTML=m.n?`${EYE} Live · ${+m.n} watching`:""}
- if(m.t==="stage"){$("vs").classList.add("hide");$("arena").classList.add("rev");$("bStage").textContent=B.spec?"LIVE · "+m.label.toUpperCase():B.ranked===false?"PRACTICE · "+m.label.toUpperCase():m.label.toUpperCase();$("qT").textContent="";$("opts").innerHTML="";
+ if(m.t==="stage"){$("vs").classList.add("hide");$("arena").classList.add("rev");$("bStage").textContent=B.spec?"LIVE · "+m.label.toUpperCase():B.ranked===false?"PRACTICE · "+m.label.toUpperCase():m.label.toUpperCase();$("qT").textContent="";$("qK").textContent="";$("opts").innerHTML="";
   $("rsum").classList.add("hide");
-  announce(`${esc(m.label.toUpperCase())}<small>${m.s===0?"FIGHT!":"Hits ×"+m.mult+" · FIGHT!"}</small>`,2000);sfx.vs();
+  announce(`${esc(m.label.toUpperCase())}<small>${m.sub?esc(m.sub)+" · ":""}${m.s===0?"FIGHT!":"Hits ×"+m.mult+" · FIGHT!"}</small>`,2000);sfx.vs();
   if(!B.syncing){boom();clip(["round1","round2","final"][m.s]||"round1")}}
  if(m.t==="stageEnd")roundSummary(m);
  if(m.t==="q"){B.cur=m;B.picked=-1;$("verdict").classList.add("hide");$("arena").classList.remove("rev");$("b0l").textContent="";$("b1l").textContent="";
   $("bStage").textContent=(B.spec?"LIVE · ":B.ranked===false?"PRACTICE · ":"")+["ROUND 1","ROUND 2","FINAL"][m.s]+` · ${m.n}/${m.of}`;
-  $("qT").textContent=m.q;$("opts").innerHTML=m.o.map((t,i)=>`<button data-o="${i}"${B.spec?" disabled style='opacity:1'":""}><em>${"ABCD"[i]}</em><span>${esc(t)}</span></button>`).join("");fuse(m.ms)}
+  $("qK").textContent=KLABEL[m.k]||"";$("qT").textContent=m.q;
+  $("opts").classList.toggle("seq",m.qt==="seq");if(m.qt==="seq"){B.seq=[];renderSeq()}else $("opts").innerHTML=m.o.map((t,i)=>`<button data-o="${i}"${B.spec?" disabled style='opacity:1'":""}><em>${"ABCD"[i]}</em><span>${esc(t)}</span></button>`).join("");fuse(m.ms)}
  if(m.t==="locked"){const mine=m.k===B.k;$(mine?"b0l":"b1l").textContent=mine&&!B.spec?"LOCKED IN":"ANSWERED"}
  if(m.t==="res"){clearInterval(fuseT);const r=m.r[B.k],o=m.r[1-B.k];
-  for(const b of $("opts").children){const i=+b.dataset.o;b.disabled=true;if(i===m.ans)b.classList.add("ok");else if(i===r.c&&!B.spec)b.classList.add("no");if(i===o.c&&o.c!==-1)b.classList.add("op");if(B.spec&&i===r.c&&r.c!==-1)b.classList.add("mp")}
+  if(B.cur&&B.cur.i===m.i&&B.cur.qt==="seq")seqReveal(m,r);
+  else for(const b of $("opts").children){const i=+b.dataset.o;b.disabled=true;if(i===m.ans)b.classList.add("ok");else if(i===r.c&&!B.spec)b.classList.add("no");if(i===o.c&&o.c!==-1)b.classList.add("op");if(B.spec&&i===r.c&&r.c!==-1)b.classList.add("mp")}
   if(!B.spec&&!B.syncing){play(r.ok?"correct":r.c===-1?"slow":"wrong");verdict(r.ok?"ok":r.c===-1?"slow":"no",r)}else if(B.spec&&!B.syncing&&(r.ok||o.ok))play("correct");
   if(r.dmg)hitFx(1,r.dmg);if(o.dmg)setTimeout(()=>{hitFx(0,o.dmg);if(!B.spec){const f=$("flash");f.classList.remove("on");f.offsetWidth;f.classList.add("on")}},r.dmg?350:0);
   hp(m.hp);$("b0l").textContent=r.ok?`+${r.dmg} HIT`:(r.c===-1?"TOO SLOW":"MISSED");$("b1l").textContent=o.ok?`+${o.dmg} HIT`:(o.c===-1?"TOO SLOW":"MISSED")}
@@ -893,10 +1194,28 @@ function confetti(){const c=$("confetti");c.innerHTML="";const cols=["#f5c451","
  for(let i=0;i<70;i++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=cols[i%5];p.style.animationDuration=(2.2+Math.random()*2)+"s";p.style.animationDelay=Math.random()*.6+"s";p.style.transform=`rotate(${Math.random()*360}deg)`;c.appendChild(p)}
  setTimeout(()=>c.innerHTML="",5000)}
 function hitFx(side,dmg){const f=$(side?"f1":"f0");f.classList.remove("shake");f.offsetWidth;f.classList.add("shake");const d=document.createElement("div");d.className="dmg";d.textContent="-"+dmg;const r=f.getBoundingClientRect();d.style.left=(side?r.right-90:r.left+50)+"px";d.style.top=(r.top+20)+"px";$("bt").appendChild(d);setTimeout(()=>d.remove(),1200);sfx.hit()}
-$("opts").onclick=e=>{const b=e.target.closest("[data-o]");if(!b||!B||!B.cur||B.picked>=0)return;B.picked=+b.dataset.o;b.classList.add("pick");
+function renderSeq(){const q=B.cur,sel=B.seq,done=B.picked>=0,lock=B.spec||done;
+ if(q.k==="scr"){$("opts").innerHTML=`<div class="slots">${q.o.map((_,j)=>`<i class="${j<sel.length?"f":""}">${j<sel.length?esc(q.o[sel[j]]):""}</i>`).join("")}</div>`+
+  `<div class="tiles">${q.o.map((t,i)=>`<button data-t="${i}" class="${sel.includes(i)?"u":""}"${lock?" disabled":""}>${esc(t)}</button>`).join("")}</div>`+
+  (B.spec?"":`<div class="seqbar"><button data-sq="b"${lock?" disabled":""}>⌫ Back</button><button data-sq="c"${lock?" disabled":""}>Clear</button></div>`)}
+ else $("opts").innerHTML=`<div class="ordl">${q.o.map((t,i)=>{const at=sel.indexOf(i);return `<button data-t="${i}" class="${at>=0?"n":""}"${lock?" disabled style='opacity:1'":""}><em>${at>=0?at+1:""}</em><span>${esc(t)}</span></button>`}).join("")}</div>`+
+  (B.spec?"":`<div class="seqbar"><button data-sq="c"${lock?" disabled":""}>Clear</button></div>`)}
+function seqReveal(m,r){const q=B.cur,items=m.ans.split("|");
+ const mine=!B.spec&&r.c!==-1&&!r.ok&&typeof r.c==="string"&&r.c!=="x"?r.c.split(",").map(i=>q.o[+i]):null;
+ if(q.k==="scr")$("opts").innerHTML=`<div class="slots ok">${items.map(t=>`<i>${esc(t)}</i>`).join("")}</div>`+(mine?`<div class="yours">You: ${esc(mine.join(""))}</div>`:"");
+ else $("opts").innerHTML=`<div class="ordl">${items.map((t,i)=>`<button class="ok" disabled style="opacity:1"><em>${i+1}</em><span>${esc(t)}</span></button>`).join("")}</div>`+(mine?`<div class="yours">You: ${mine.map(esc).join(" → ")}</div>`:"")}
+function seqTap(e){if(B.spec||B.picked>=0)return;const bk=e.target.closest("[data-sq]"),t=e.target.closest("[data-t]");
+ if(bk){if(bk.dataset.sq==="b")B.seq.pop();else B.seq=[];return renderSeq()}
+ if(!t)return;const i=+t.dataset.t,at=B.seq.indexOf(i);
+ if(at>=0){if(at===B.seq.length-1){B.seq.pop();renderSeq()}return}
+ B.seq.push(i);try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}
+ if(B.seq.length===B.cur.o.length){B.picked=1;const c=B.seq.slice();
+  if(B.ws)try{B.ws.send(JSON.stringify({t:"ans",i:B.cur.i,c}))}catch(x){}else if(B.eng)B.eng.answer(ME.id,B.cur.i,c)}
+ renderSeq()}
+$("opts").onclick=e=>{if(B&&B.cur&&B.cur.qt==="seq")return seqTap(e);const b=e.target.closest("[data-o]");if(!b||!B||!B.cur||B.picked>=0)return;B.picked=+b.dataset.o;b.classList.add("pick");
  for(const x of $("opts").children)if(x!==b)x.disabled=true;
  if(B.ws)try{B.ws.send(JSON.stringify({t:"ans",i:B.cur.i,c:B.picked}))}catch(x){}else if(B.eng)B.eng.answer(ME.id,B.cur.i,B.picked)};
-function showVS(){const v=$("vs");v.classList.remove("hide","go");v.offsetWidth;v.classList.add("go");
+function showVS(mode){$("vsM").textContent=MODES[mode]?MODES[mode].name:"";const v=$("vs");v.classList.remove("hide","go");v.offsetWidth;v.classList.add("go");
  for(const el of v.querySelectorAll(".wall,.vsx,.dust,.plate,.vtitle,.vtitle span")){el.style.animation="none";el.offsetWidth;el.style.animation=""}
  setTimeout(()=>{if(B&&!B.syncing)play("hit")},1420);
  $("vsChips").innerHTML=Array.from({length:16},()=>{const a=Math.random()*Math.PI*2,d=80+Math.random()*160;return `<i style="--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;animation-delay:${.53+Math.random()*.08}s"></i>`}).join("");
@@ -1025,8 +1344,15 @@ $("aCs").onclick=async()=>{const n=+$("aCp").value;if(!(n>=1))return toast("Ente
  try{await api("/admin/best",{n});INFO=await api("/info");const r=await api("/me");ME=r.me;renderLobbyTop();renderMe();toast(`Saved: best ${n} battles count each week`)}catch(x){toast(x.message)}};
 $("aBs").onclick=async()=>{const n=+$("aBn").value;if(!(n>=0))return toast("Enter a number");if(DEMO){INFO.winbonus=n;renderMe();return toast("Demo: bonus set")}
  try{await api("/admin/winbonus",{every:n});INFO=await api("/info");toast(n?`Saved: 1 free game every ${n} wins`:"Win bonus turned off");renderMe()}catch(x){toast(x.message)}};
+function drawModes(){const cfg=INFO.modes||{},w=Array.isArray(cfg.d)&&cfg.d.length===7?cfg.d:MODE_WEEK;
+ const opts=sel=>Object.keys(MODES).map(k=>`<option value="${k}"${k===sel?" selected":""}>${MODES[k].name}</option>`).join("");
+ $("aMd").innerHTML=[1,2,3,4,5,6,0].map(i=>`<b class="sm">${DAYN[i]}</b><select data-md="${i}">${opts(w[i])}</select>`).join("");
+ $("aMf").innerHTML=`<option value="">Follow the schedule</option>`+opts(cfg.force||"-")}
+$("aMdS").onclick=async()=>{const d=[0,1,2,3,4,5,6].map(i=>$("aMd").querySelector(`[data-md="${i}"]`).value),force=$("aMf").value;
+ if(DEMO){INFO.modes={d,force};INFO.mode=modeToday(INFO.modes,ngDay());renderLobbyTop();return toast("Demo: saved. Today: "+MODES[INFO.mode].name)}
+ try{await api("/admin/modes",{d,force});INFO=await api("/info");renderLobbyTop();drawModes();toast("Saved. Today's game: "+MODES[INFO.mode].name)}catch(x){toast(x.message)}};
 async function renderAdmin(){
- pkRows=(INFO.packs||[]).map(p=>({n:p.n,price:p.price}));drawPk();
+ drawModes();pkRows=(INFO.packs||[]).map(p=>({n:p.n,price:p.price}));drawPk();
  $("aFr").value=INFO.free??1;saleBtns();invUI();$("aPair").value=INFO.pair??2;loadFlags();$("aPer").value=INFO.per??5;
  $("aBn").value=INFO.winbonus??3;$("aCp").value=INFO.best??7;loadLive();loadWinners();renderControl();
  if(DEMO){$("aStats").textContent="Demo: the admin tools below show sample data until the server is connected.";$("aPend").textContent="No requests.";return}
