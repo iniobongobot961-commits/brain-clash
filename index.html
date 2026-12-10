@@ -52,7 +52,7 @@ label{display:block;font-weight:700;font-size:14px;margin:0 0 6px;color:var(--mu
 <section id="reg" class="hide">
  <div class="wrap">
   <h1 class="logo dsp">BRAIN<br>CLASH</h1>
-  <div class="tag">7 seconds. One question. Knock them out.</div>
+  <div class="tag" id="tagLine">7 seconds. One question. Knock them out.</div>
   <div class="sw"><button id="rgA" aria-pressed="true">New player</button><button id="rgB" aria-pressed="false">Sign in</button></div>
   <form id="fReg" class="card">
    <div class="ph"><div class="av" id="rPrev">+</div><div><label for="rPic" style="margin:0">Photo (optional)</label><input type="file" id="rPic" accept="image/*" style="min-height:0;padding:8px;border:0;background:none"></div></div>
@@ -207,6 +207,9 @@ header .brand{font-size:clamp(17px,5vw,22px);color:var(--fire2);white-space:nowr
   <h4>Questions per round</h4>
   <div class="sm mut">Each battle has 3 rounds. Fewer questions = shorter battles; hits get stronger so knock-outs stay exciting. 3 to 10.</div>
   <div class="row2"><input id="aPer" inputmode="numeric" placeholder="e.g. 5"><button class="btn ghost" id="aPerS">Save</button></div>
+  <h4>Seconds per question</h4>
+  <div class="sm mut">How long players get to answer each quiz and spelling question. 5 to 15. Unscramble and Fastest Fingers keep their own longer times.</div>
+  <div class="row2"><input id="aQms" inputmode="numeric" placeholder="e.g. 7"><button class="btn ghost" id="aQmsS">Save</button></div>
   <h4>Fair play</h4>
   <div class="sm mut">Battles against the same opponent that count toward the weekly prize (per week). 0 = no limit.</div>
   <div class="row2"><input id="aPair" inputmode="numeric" placeholder="e.g. 2"><button class="btn ghost" id="aPairS">Save</button></div>
@@ -455,7 +458,7 @@ nav.tabs svg{width:24px;height:24px}
 
 <script>
 // Brain Clash battle engine — the same rules run on the server (real matches) and in the app (demo + practice)
-const GAME={HP:100,PER:10,QMS:7000,REVEAL:2800,BREAK:6000,STAGES:[{label:"Round 1",lvl:1,mult:1},{label:"Round 2",lvl:2,mult:1.25},{label:"Final Round",lvl:3,mult:1.5}]};
+const GAME={HP:100,PER:10,q:7,get QMS(){const n=+this.q;return Number.isInteger(n)&&n>=5&&n<=15?n*1000:7000},REVEAL:2800,BREAK:6000,STAGES:[{label:"Round 1",lvl:1,mult:1},{label:"Round 2",lvl:2,mult:1.25},{label:"Final Round",lvl:3,mult:1.5}]};
 function hitPower(ms,mult,lim){return Math.round((3+5*Math.max(0,1-ms/(lim||GAME.QMS)))*mult)}
 // answers: multiple choice = option index; "seq" (unscramble / put in order) = list of tile indexes in the order tapped
 function ansKey(q,c){if(q.t!=="seq")return +c;if(!Array.isArray(c)||c.length!==q.o.length)return "x";const s=new Set();for(const i of c){if(!Number.isInteger(i)||i<0||i>=q.o.length||s.has(i))return "x";s.add(i)}return c.join(",")}
@@ -512,7 +515,7 @@ class Battle{
 
 // Brain Clash game modes: shared by the server (real battles) and the app (practice + demo)
 const MODES={
- quiz:{name:"Classic Quiz",blurb:"7-second questions. Tap the right answer."},
+ quiz:{name:"Classic Quiz",blurb:"Quick-fire questions. Tap the right answer before time runs out."},
  words:{name:"Word Wars",blurb:"Spell it right, then unscramble the word."},
  fingers:{name:"Fastest Fingers",blurb:"Put 4 things in the right order. Fastest wins."},
  mix:{name:"Super Sunday",blurb:"Round 1 Quiz, Round 2 Word Wars, Final Round Fastest Fingers."}
@@ -965,7 +968,7 @@ function signOut(silent){tok="";store.set("tok","");ME=null;try{lobbyWS&&lobbyWS
 $("outB").onclick=()=>signOut();
 
 // ---------- boot ----------
-function priceLine(){const fN=INFO.free??1,fr=fN===0?"Unlimited free battles.":`${fN} free battle${fN===1?"":"s"} every day.`;
+function priceLine(){GAME.q=INFO.qms??7;const tg=$("tagLine");if(tg)tg.textContent=`${GAME.QMS/1000} seconds. One question. Knock them out.`;const fN=INFO.free??1,fr=fN===0?"Unlimited free battles.":`${fN} free battle${fN===1?"":"s"} every day.`;
  const p=(INFO.packs||[]).find(x=>x.n===1)||(INFO.packs||[])[0];
  $("regPrice").textContent=fr+(salesOn()&&p?` More battles from ₦${Math.round(p.price/p.n).toLocaleString()} each.`:"")}
 async function boot(){
@@ -1074,7 +1077,7 @@ function demoLobby(m){
  if(m.t==="decline"){}
 }
 $("pracB").onclick=()=>startBattle({mode:"bot",opp:{id:999,nick:"Bot_Oga",wins:0,losses:0,pts:0,skill:.66},ranked:false});
-$("shareB").onclick=async()=>{const d={title:"Brain Clash",text:"Fight me on Brain Clash: 7-second quiz battles!",url:location.href};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text+" "+d.url);toast("Link copied")}}catch(e){}};
+$("shareB").onclick=async()=>{const d={title:"Brain Clash",text:`Fight me on Brain Clash: ${GAME.QMS/1000}-second quiz battles!`,url:location.href};try{if(navigator.share)await navigator.share(d);else{await navigator.clipboard.writeText(d.text+" "+d.url);toast("Link copied")}}catch(e){}};
 
 // ---------- buying ----------
 function openBuy(){if(!salesOn())return toast("Game sales are paused. Enjoy your free battles!");
@@ -1099,7 +1102,7 @@ function botOpt(){const m=curMode();return {mode:m,subs:m==="mix"?STAGE_KINDS.mi
 function botQs(){const per=INFO.per??5,kinds=STAGE_KINDS[curMode()]||STAGE_KINDS.quiz,ctx=newCtx(),out=[];
  kinds.forEach((kind,s)=>{const l=s+1;if(kind!=="quiz"){out.push(...genStage(kind,l,per,ctx));return}
   const pool=QBANK.filter(q=>q[3]===l).sort(()=>Math.random()-.5).slice(0,per);for(const r of pool)out.push(shuffleQ({q:r[0],o:r[1],ans:r[2]}))});return out}
-const botMs=q=>(q.ms||7000)/7000;
+const botMs=q=>(q.ms||GAME.QMS)/7000;
 function watchBattle(bt){
  const [a,b]=bt.p;
  B={mode:bt.demo?"botwatch":"watch",spec:true,ranked:true,me:{id:a.id,nick:a.nick,av:a.av,adm:!!a.adm},opp:{id:b.id,nick:b.nick,av:b.av,adm:!!b.adm},k:0,cur:null,picked:-1,ws:null,eng:null,over:false};
@@ -1267,7 +1270,7 @@ async function renderRanks(){
 $("rkW").onclick=()=>{rkAll=false;renderRanks()};$("rkA").onclick=()=>{rkAll=true;renderRanks()};
 
 // ---------- me + admin ----------
-async function renderMe(){
+async function renderMe(){GAME.q=INFO.qms??7;
  setAv($("meAv"),ME);$("meNick").textContent=ME.nick;$("meName").textContent=ME.name||"";
  $("mW").textContent=ME.wins||0;$("mL").textContent=ME.losses||0;$("mD").textContent=ME.draws||0;$("mP").textContent=ME.pts||0;
  let h=[];
@@ -1303,6 +1306,9 @@ async function loadWinners(){$("awT").setAttribute("aria-pressed",!awLast);$("aw
 $("awT").onclick=()=>{awLast=false;loadWinners()};$("awL").onclick=()=>{awLast=true;loadWinners()};$("aRef").onclick=()=>{loadLive();loadWinners()};
 $("aWin").onclick=async e=>{const b=e.target.closest("[data-pd]");if(!b)return;if(DEMO)return toast("Works once the server is connected");
  try{await api("/admin/paid",{wk:lastWin.wk,pid:+b.dataset.pd,paid:b.dataset.on==="1"});loadWinners()}catch(x){toast(x.message)}};
+$("aQmsS").onclick=async()=>{const n=+$("aQms").value;if(!(Number.isInteger(n)&&n>=5&&n<=15))return toast("Enter a whole number from 5 to 15");
+  if(DEMO){INFO.qms=n;renderMe();priceLine();return toast(`Demo: ${n} seconds per question`)}
+  try{await api("/admin/qms",{n});INFO=await api("/info");renderMe();priceLine();toast(`Saved: ${n} seconds per question. New battles use it.`)}catch(x){toast(x.message)}};
 $("aPerS").onclick=async()=>{const n=+$("aPer").value;if(!(n>=3&&n<=10))return toast("Enter a number from 3 to 10");
  if(DEMO){INFO.per=n;renderMe();return toast(`Demo: ${n} questions per stage`)}
  try{await api("/admin/per",{n});INFO=await api("/info");renderMe();toast(`Saved: ${n} questions per stage. New battles use it.`)}catch(x){toast(x.message)}};
@@ -1353,7 +1359,7 @@ $("aMdS").onclick=async()=>{const d=[0,1,2,3,4,5,6].map(i=>$("aMd").querySelecto
  try{await api("/admin/modes",{d,force});INFO=await api("/info");renderLobbyTop();drawModes();toast("Saved. Today's game: "+MODES[INFO.mode].name)}catch(x){toast(x.message)}};
 async function renderAdmin(){
  drawModes();pkRows=(INFO.packs||[]).map(p=>({n:p.n,price:p.price}));drawPk();
- $("aFr").value=INFO.free??1;saleBtns();invUI();$("aPair").value=INFO.pair??2;loadFlags();$("aPer").value=INFO.per??5;
+ $("aFr").value=INFO.free??1;saleBtns();invUI();$("aPair").value=INFO.pair??2;loadFlags();$("aPer").value=INFO.per??5;$("aQms").value=GAME.QMS/1000;
  $("aBn").value=INFO.winbonus??3;$("aCp").value=INFO.best??7;loadLive();loadWinners();renderControl();
  if(DEMO){$("aStats").textContent="Demo: the admin tools below show sample data until the server is connected.";$("aPend").textContent="No requests.";return}
  try{const s=await api("/admin/stats");$("aStats").innerHTML=`${s.players} players · ${s.matches} battles · ₦${(+s.revenue).toLocaleString()} from ${s.sales} payments · Questions: ${s.questions.map(q=>`L${q.lvl}: ${q.n}`).join(", ")}`;
